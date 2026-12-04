@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angol Gyakorló</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="box">
+  <h1>🇬🇧 Angol Gyakorló</h1>
+  <div class="panel">
+    <select id="mode" onchange="filterWords()">
+      <option value="quiz">🎯 Feleletválasztós (4 opció)</option>
+      <option value="type">✍️ Írásbeli gyakorlás (beírós)</option>
+      <option value="card">👀 Szókártya nézegető</option>
+    </select>
+    <select id="topic" onchange="filterWords()">
+      <option value="dolgozat">🔥 Következő szódolgozat</option>
+      <option value="all">📚 Összes szó</option>
+    </select>
+    <select id="dir" onchange="render()">
+      <option value="random">🔀 Véletlen irány (HU / EN)</option>
+      <option value="hu-en">🇭🇺 Magyar ➔ 🇬🇧 Angol</option>
+      <option value="en-hu">🇬🇧 Angol ➔ 🇭🇺 Magyar</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div class="audio-bar" id="audio-bar">
+      <button class="audio-btn" onclick="sayWord(1.0)">🔊 Kiejtés</button>
+      <button class="audio-btn" onclick="sayWord(0.6)">🐢 Lassan</button>
+    </div>
+    <span class="badge" id="badge">Betöltés...</span>
+    <div class="w-main" id="front">Szavak betöltése...</div>
+    
+    <div id="type-box" class="type-area hidden">
+      <input type="text" id="ans-input" placeholder="Írd ide a választ..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter') checkAns()">
+      <button class="btn-main" id="btn-check" onclick="checkAns()">Ellenőrzés</button>
+    </div>
+
+    <div id="quiz-box" class="quiz-area hidden"></div>
+
+    <div id="feedback" class="msg"></div>
+    <div class="w-sub hidden" id="back"></div>
+    <div class="ex-box hidden" id="ex-box">
+      <span id="ex-text"></span>
+      <button class="audio-btn" onclick="sayEx()">🔊</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <button class="btn-main" id="btn-show" onclick="reveal()">Megoldás</button>
+    <button class="btn-main hidden" id="btn-next" onclick="next()">Következő ➔</button>
+  </div>
+  <p style="text-align:center; color:#6b7280; font-size:0.9rem;" id="count">0 / 0</p>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
