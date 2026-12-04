@@ -1,5 +1,5 @@
 const SHEET_PATH = "2PACX-1vT5-K3bZu-y8745V4Wj_fGTPrWODgBTomaE9yxWTly8uAho3eedq5zmLM8bH8At3hw7e-N-8GLhSAf_";
-const GOOGLE_SHEET_CSV_URL = "https://" + "docs" + "." + "google" + "." + "com/spreadsheets/d/e/" + SHEET_PATH + "/pub?gid=0&single=true&output=csv";
+const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1JbhZPnUeN27vl-0gJD1B-iFM3kp5ezVFLiYD4pH0I6U/edit?gid=0#gid=0";
 
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
