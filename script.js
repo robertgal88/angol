@@ -1,5 +1,6 @@
-const SHEET_ID = "1JbhZPnUeN27vl-0gJD1B-iFM3kp5ezVFLiYD4pH0I6U";
-const GOOGLE_SHEET_CSV_URL = "https://" + "docs" + "." + "google" + "." + "com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv&sheet=Szavak";
+const SHEET_PATH = "2PACX-1vT5-K3bZu-y8745V4Wj_fGTPrWODgBTomaE9yxWTly8uAho3eedq5zmLM8bH8At3hw7e-N-8GLhSAf_";
+const GOOGLE_SHEET_CSV_URL = "https://" + "docs" + "." + "google" + "." + "com/spreadsheets/d/e/" + SHEET_PATH + "/pub?gid=0&single=true&output=csv";
+
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
 let CUR_EN = "", CUR_EX_EN = "", CUR_EX_FULL = "", EN_FIRST = true, IS_SOLVED = false, IS_RETRY = false;
