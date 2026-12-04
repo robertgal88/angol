@@ -1,4 +1,4 @@
-const GOOGLE_SHEET_CSV_URL = "szavak.csv?v=1";
+const GOOGLE_SHEET_CSV_URL = "Szavak.csv?v=1";
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
 let CUR_EN = "", CUR_EX_EN = "", CUR_EX_FULL = "", EN_FIRST = true, IS_SOLVED = false, IS_RETRY = false;
