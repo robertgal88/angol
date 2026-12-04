@@ -96,7 +96,6 @@ function updateExampleDisplay() {
 function addFailed(wordObj) {
   if (!FAILED.some(f => f.en === wordObj.en && f.hu === wordObj.hu)) FAILED.push(wordObj);
 }
-
 function buildQuiz(w) {
   const qBox = document.getElementById('quiz-box');
   qBox.innerHTML = "";
@@ -281,3 +280,16 @@ function next() {
   if (IDX >= LIST.length) {
     if (FAILED.length > 0) {
       alert(`🔁 A kör végére értél! Most átismételjük a hibázott szavakat (${FAILED.length} db).`);
+      LIST = [...FAILED].sort(() => Math.random() - 0.5);
+      FAILED = [];
+      IS_RETRY = true;
+      IDX = 0;
+      render();
+    } else {
+      alert("🏆 Gratulálok! Minden szót hibátlanul megtanultál! Újrakezdjük a paklit.");
+      filterWords();
+    }
+  } else {
+    render();
+  }
+}
