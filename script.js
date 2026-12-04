@@ -1,11 +1,12 @@
-const GOOGLE_SHEET_CSV_URL = "Szavak.csv?v=1";
+const CSV_FILE = "Szavak.csv";
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
 let CUR_EN = "", CUR_EX_EN = "", CUR_EX_FULL = "", EN_FIRST = true, IS_SOLVED = false, IS_RETRY = false;
 
 window.onload = async () => {
   try {
-    const res = await fetch(GOOGLE_SHEET_CSV_URL + "&t=" + Date.now());
+    const res = await fetch(CSV_FILE + "?t=" + Date.now());
+    if (!res.ok) throw new Error("Nem található a fájl");
     const text = await res.text();
     ALL = parseCSV(text);
     const sel = document.getElementById('topic');
@@ -15,7 +16,7 @@ window.onload = async () => {
     });
     filterWords();
   } catch (e) {
-    document.getElementById('front').textContent = "Hiba a táblázat betöltésekor!";
+    document.getElementById('front').textContent = "Hiba: nem olvasható a Szavak.csv!";
   }
 };
 
@@ -26,9 +27,11 @@ function parseCSV(text) {
     if (!lines[i].trim()) continue;
     const cols = [];
     let cur = '', inQ = false;
+    // Kezeli a vesszővel és pontosvesszővel elválasztott magyar CSV-t is
+    const sep = lines[i].includes(';') && !lines[i].includes(',') ? ';' : ',';
     for (let ch of lines[i]) {
       if (ch === '"') inQ = !inQ;
-      else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+      else if (ch === sep && !inQ) { cols.push(cur.trim()); cur = ''; }
       else cur += ch;
     }
     cols.push(cur.trim());
@@ -293,4 +296,3 @@ function next() {
     render();
   }
 }
-
