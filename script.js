@@ -1,4 +1,6 @@
-const GOOGLE_SHEET_CSV_URL = "1JbhZPnUeN27vl-0gJD1B-iFM3kp5ezVFLiYD4pH0I6U";
+const SHEET_ID = "1JbhZPnUeN27vl-0gJD1B-iFM3kp5ezVFLiYD4pH0I6U";
+const GOOGLE_SHEET_CSV_URL = "https://google.com" + SHEET_ID + "/gviz/tq?tqx=out:csv&sheet=Szavak";
+
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
 let CUR_EN = "", CUR_EX_EN = "", CUR_EX_FULL = "", EN_FIRST = true, IS_SOLVED = false, IS_RETRY = false;
