@@ -1,6 +1,6 @@
-const APP_VERSION = "v1.4";
-const EXEC_ID = "AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz"
-const API_URL = "https://script.google.com/macros/s/AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz/exec";
+const APP_VERSION = "v1.7";
+const EXEC_ID = "AKfycbzqLHxgcukR5AIFh72-WQWePaxXxdVOurhKYdVpEaXmjK4ukvVqSXcgkCJRUb-ujSpv"
+const API_URL = "https://script.google.com/macros/s/AKfycbzqLHxgcukR5AIFh72-WQWePaxXxdVOurhKYdVpEaXmjK4ukvVqSXcgkCJRUb-ujSpv/exec";
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
 let CUR_EN = "", CUR_EX_EN = "", CUR_EX_FULL = "", EN_FIRST = true, IS_SOLVED = false, IS_RETRY = false;
@@ -89,12 +89,31 @@ async function addNewWord() {
 
 function renderManageList() {
   const q = document.getElementById('search-word').value.trim().toLowerCase();
+  const filterMode = document.getElementById('manage-filter') ? document.getElementById('manage-filter').value : 'newest';
   const container = document.getElementById('manage-list');
   container.innerHTML = "";
-  const filtered = ALL.filter(w => w.en.toLowerCase().includes(q) || w.hu.toLowerCase().includes(q) || w.tema.toLowerCase().includes(q));
-  filtered.slice(0, 60).forEach(w => {
+
+  let filtered = ALL.filter(w => 
+    w.en.toLowerCase().includes(q) || 
+    w.hu.toLowerCase().includes(q) || 
+    w.tema.toLowerCase().includes(q)
+  );
+
+  if (filterMode === 'dolgozat') {
+    filtered = filtered.filter(w => w.dolgozat);
+    filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0) || b.row - a.row);
+  } else if (filterMode === 'newest') {
+    filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0) || b.row - a.row);
+  } else {
+    filtered.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0) || a.row - b.row);
+  }
+
+  const limit = (q || filterMode === 'dolgozat') ? filtered.length : 80;
+
+  filtered.slice(0, limit).forEach(w => {
     const div = document.createElement('div'); div.className = 'm-item';
-    div.innerHTML = `<div class="m-info"><strong>${w.en}</strong> – ${w.hu}<br><span class="m-tag">${w.tema}</span></div>`;
+    const dateStr = w.timestamp ? new Date(w.timestamp).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' }) + " • " : "";
+    div.innerHTML = `<div class="m-info"><strong>${w.en}</strong> – ${w.hu}<br><span class="m-tag">${dateStr}${w.tema}</span></div>`;
     const btn = document.createElement('button');
     btn.className = `toggle-btn ${w.dolgozat ? 'toggle-on' : 'toggle-off'}`;
     btn.textContent = w.dolgozat ? "🔥 Dolgozat (X)" : "Nincs jelölve";
