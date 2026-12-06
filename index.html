@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Angol Gyakorló</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=1.2">
 </head>
 <body>
 <div class="box">
   <h1>🇬🇧 Angol Gyakorló</h1>
 
-  <!-- TANULÓ NÉZET (Felül, hogy ne takarja ki a billentyűzet) -->
+  <!-- TANULÓ NÉZET -->
   <div id="study-view">
     <div class="card">
       <div class="audio-bar" id="audio-bar">
         <button class="audio-btn" onclick="sayWord(1.0)">🔊 Kiejtés</button>
-        <button class="audio-btn" onclick="sayWord(0.6)">🐢 Lassan</button>
+        <button class="audio-btn" onclick="sayWord(0.45)">🐢 Lassan</button>
       </div>
       <span class="badge" id="badge">Betöltés...</span>
       <div class="w-main" id="front">Kapcsolódás a táblázathoz...</div>
@@ -29,14 +29,14 @@
 
       <div id="feedback" class="msg"></div>
       <div class="w-sub hidden" id="back"></div>
-            <div class="ex-box hidden" id="ex-box">
+      <div class="ex-box hidden" id="ex-box">
         <span id="ex-text"></span>
         <div style="display:flex; gap:4px; flex-shrink:0;">
           <button class="audio-btn" onclick="sayEx(0.85)">🔊</button>
           <button class="audio-btn" onclick="sayEx(0.45)">🐢</button>
         </div>
       </div>
-
+    </div>
 
     <div class="row">
       <button class="btn-main" id="btn-show" onclick="reveal()">Megoldás</button>
@@ -45,7 +45,7 @@
     <p class="counter-text" id="count">0 / 0</p>
   </div>
 
-  <!-- BEÁLLÍTÁSOK / LEGÖRDÜLŐK (Alulra helyezve) -->
+  <!-- BEÁLLÍTÁSOK / LEGÖRDÜLŐK -->
   <div class="panel settings-panel">
     <div class="settings-title">⚙️ Gyakorlás beállításai</div>
     <select id="mode" onchange="switchMode()">
@@ -90,10 +90,10 @@
       <div id="manage-list" class="manage-list"></div>
     </div>
   </div>
-  <!-- Ez kerüljön közvetlenül a </div> lezáró címke elé (a lap aljára) -->
-  <p id="app-version" style="text-align:center; color:#9ca3af; font-size:0.75rem; margin-top:16px;"></p>
+
+  <p id="app-version" style="text-align:center; color:#9ca3af; font-size:0.75rem; margin-top:16px;">Verzió betöltése...</p>
 </div>
 
-<script src="script.js?v=1.1"></script>
+<script src="script.js?v=1.2"></script>
 </body>
 </html>
