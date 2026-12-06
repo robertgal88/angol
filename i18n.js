@@ -74,17 +74,61 @@ const UI_TEXTS = {
     roundEndRetry: "🔁 Fin du tour ! Révisons les mots manqués :",
     roundEndSuccess: "🏆 Félicitations ! Tu maîtrises tous les mots !",
     logout: "Déconnexion"
+  },
+  DE: {
+    langCode: "de-DE",
+    title: "🇩🇪 Deutsch Üben",
+    listen: "🔊 Anhören",
+    slow: "🐢 Langsam",
+    typePlaceholder: "Antwort eingeben...",
+    check: "Prüfen",
+    micStart: "🎤 Tippen & Sprechen!",
+    micListening: "🔴 Ich höre zu... Sprich!",
+    heard: "Gehört:",
+    showAns: "Antwort zeigen",
+    next: "Weiter ➔",
+    modeQuiz: "🎯 Multiple Choice (4 Optionen)",
+    modeQuizVoice: "🎯🎤 Quiz + Sprache (Option sagen)",
+    modeType: "✍️ Schreiben",
+    modeVoice: "🎤 Mündlich (Frei sprechen)",
+    modeCard: "👀 Lernkarten",
+    modeManage: "⚙️ Wörter verwalten (Admin)",
+    topicTest: "🔥 Nächster Vokabeltest",
+    topicAll: "📚 Alle Wörter",
+    dirRandom: "🔀 Zufällige Richtung (HU / DE)",
+    dirHuToFor: "🇭🇺 Ungarisch ➔ 🇩🇪 Deutsch",
+    dirForToHu: "🇩🇪 Deutsch ➔ 🇭🇺 Ungarisch",
+    correctMsg: "🎉 Super, richtig!",
+    correctMulti: "🎉 Super!",
+    oneCharErr: "⚠️ Nur 1 Buchstabe! Gib das ganze Wort ein.",
+    tryAgain: "❌ Nicht ganz, nochmal!",
+    attemptsLeft: "Versuche übrig",
+    outOfTries: "❌ Keine Versuche mehr! Wir wiederholen es am Ende.",
+    wrongQuiz: "❌ Nicht richtig! Wir wiederholen es am Ende.",
+    retryBadge: "🔁 Wiederholung",
+    toReview: "Zu wiederholen",
+    noWords: "Keine Wörter gefunden!",
+    noExample: "Kein Beispielsatz.",
+    roundEndRetry: "🔁 Rundenende! Wiederholen wir die falschen Wörter:",
+    roundEndSuccess: "🏆 Glückwunsch! Du beherrschst alle Wörter!",
+    logout: "Abmelden"
   }
 };
 
 function getUI() {
-  const code = CURRENT_LANG.replace('Words_', '').toUpperCase();
+  // A "Words_EN_Fiam" vagy "Words_FR_Robert" névből kiveszi az első két betűt ("EN", "FR", "DE")
+  const parts = CURRENT_LANG.replace('Words_', '').split('_');
+  const code = (parts[0] || 'EN').toUpperCase();
   return UI_TEXTS[code] || UI_TEXTS.EN;
 }
 
 function applyUITexts() {
   const t = getUI();
-  document.getElementById('app-title').textContent = t.title;
+  // Ha van szint/név a munkalap végén (pl. Words_EN_Fiam), azt is kiírja a címbe
+  const parts = CURRENT_LANG.replace('Words_', '').split('_');
+  const subLabel = parts.length > 1 ? ` (${parts.slice(1).join(' ')})` : '';
+  document.getElementById('app-title').textContent = t.title + subLabel;
+
   document.getElementById('btn-logout').textContent = t.logout;
   document.getElementById('btn-listen').textContent = t.listen;
   document.getElementById('btn-slow').textContent = t.slow;
