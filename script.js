@@ -211,11 +211,11 @@ function render() {
 }
 
 function normalize(str) {
-  return str
+  return String(str)
     .toLowerCase()
-    .replace(/\([^)]*\)/g, '')       // Zárójeles megjegyzések eltávolítása
-    .replace(/[.,!?;:'"„”\-…]/g, '') // Írásjelek ÉS a három pont (…) eltávolítása
-    .replace(/\s+/g, ' ')            // Dupla szóközök összevonása
+    .replace(/\([^)]*\)/g, '')          // Zárójeles megjegyzések törlése
+    .replace(/[.,!?;:'"„”\-…–—]/g, '')  // Írásjelek és három pont törlése
+    .replace(/\s+/g, ' ')               // Felesleges szóközök összevonása
     .trim();
 }
 
@@ -225,13 +225,11 @@ function checkAns() {
   const cleanUser = normalize(rawUser);
   if (!cleanUser) return;
 
-  // Megnézzük, egyezik-e a tisztított vagy a nyers alakkal
   const matched = VALID.find(a => normalize(a) === cleanUser || a.toLowerCase() === rawUser.toLowerCase());
 
   if (matched) {
     applySpecificRow(matched);
     const fullAnswerText = VALID.join(" / ");
-    // Ha több jelentés van, vagy zárójel/írásjel volt az eredetiben, megmutatja a pontos alakot
     if (VALID.length > 1 || matched.toLowerCase() !== rawUser.toLowerCase()) {
       fb.textContent = `🎉 Ügyes vagy! (${fullAnswerText})`;
     } else {
