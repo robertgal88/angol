@@ -260,19 +260,7 @@ function next() {
     else { alert("🏆 Gratulálok! Minden szót hibátlanul megtanultál! Újrakezdjük a paklit."); filterWords(); }
   } else render();
 }
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    const nextBtn = document.getElementById('btn-next');
-    const showBtn = document.getElementById('btn-show');
-    if (nextBtn && !nextBtn.classList.contains('hidden')) {
-      e.preventDefault();
-      next();
-    } else if (showBtn && !showBtn.classList.contains('hidden')) {
-      e.preventDefault();
-      reveal();
-    }
-  }
-});
+
 let JUST_CHECKED = false;
 
 document.addEventListener('keydown', (e) => {
