@@ -1,113 +1,126 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Angol Gyakorló</title>
-  <link rel="stylesheet" href="style.css?v=2.0">
+  <title>Language Trainer</title>
+  <link rel="stylesheet" href="style.css?v=4.0">
 </head>
 <body>
 <div class="box">
-  <h1>🇬🇧 Angol Gyakorló</h1>
+  <div class="top-bar">
+    <h1 id="app-title">🌍 Language Trainer</h1>
+    <button id="btn-logout" class="logout-btn hidden" onclick="logout()">Logout</button>
+  </div>
 
-  <!-- TANULÓ NÉZET -->
-  <div id="study-view">
-    <div class="card">
-      <div class="audio-bar" id="audio-bar">
-        <button class="audio-btn" onclick="sayWord(1.0)">🔊 Kiejtés</button>
-        <button class="audio-btn" onclick="sayWord(0.45)">🐢 Lassan</button>
-      </div>
-      <span class="badge" id="badge">Betöltés...</span>
-      <div class="w-main" id="front">Kapcsolódás a táblázathoz...</div>
-      
-      <div id="type-box" class="type-area hidden">
-        <input type="text" id="ans-input" placeholder="Írd ide a választ..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter') checkAns()">
-        <button class="btn-main" id="btn-check" onclick="checkAns()">Ellenőrzés</button>
-      </div>
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="panel">
+    <h3 style="margin:0 0 6px 0; text-align:center;">🔐 Sign In</h3>
+    <input type="text" id="login-user" placeholder="Username" autocomplete="username">
+    <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="btn-main" id="btn-login" onclick="doLogin()">Login</button>
+    <div id="login-msg" class="msg"></div>
+  </div>
 
-      <div id="quiz-box" class="quiz-area hidden"></div>
+  <!-- MAIN APP -->
+  <div id="main-app" class="hidden">
+    <div id="study-view">
+      <div class="card">
+        <div class="audio-bar" id="audio-bar">
+          <button class="audio-btn" id="btn-listen" onclick="sayWord(1.0)">🔊 Listen</button>
+          <button class="audio-btn" id="btn-slow" onclick="sayWord(0.45)">🐢 Slow</button>
+        </div>
+        <span class="badge" id="badge">Loading...</span>
+        <div class="w-main" id="front">Loading words...</div>
+        
+        <div id="type-box" class="type-area hidden">
+          <input type="text" id="ans-input" placeholder="Type your answer..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter') checkAns()">
+          <button class="btn-main" id="btn-check" onclick="checkAns()">Check</button>
+        </div>
 
-      <div id="voice-box" class="voice-area hidden">
-        <button class="btn-mic" id="btn-mic" onclick="startListening()">🎤 Nyomd meg és beszélj!</button>
-        <div id="heard-text" class="heard-text"></div>
-      </div>
+        <div id="quiz-box" class="quiz-area hidden"></div>
 
-      <div id="feedback" class="msg"></div>
-      <div class="w-sub hidden" id="back"></div>
-      <div class="ex-box hidden" id="ex-box">
-        <span id="ex-text"></span>
-        <div style="display:flex; gap:4px; flex-shrink:0;">
-          <button class="audio-btn" onclick="sayEx(0.85)">🔊</button>
-          <button class="audio-btn" onclick="sayEx(0.45)">🐢</button>
+        <div id="voice-box" class="voice-area hidden">
+          <button class="btn-mic" id="btn-mic" onclick="startListening()">🎤 Tap & Speak!</button>
+          <div id="heard-text" class="heard-text"></div>
+        </div>
+
+        <div id="feedback" class="msg"></div>
+        <div class="w-sub hidden" id="back"></div>
+        <div class="ex-box hidden" id="ex-box">
+          <span id="ex-text"></span>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button class="audio-btn" onclick="sayEx(0.85)">🔊</button>
+            <button class="audio-btn" onclick="sayEx(0.45)">🐢</button>
+          </div>
         </div>
       </div>
+
+      <div class="row">
+        <button class="btn-main" id="btn-show" onclick="reveal()">Show Answer</button>
+        <button class="btn-main hidden" id="btn-next" onclick="next()">Next ➔</button>
+      </div>
+      <p class="counter-text" id="count">0 / 0</p>
     </div>
 
-    <div class="row">
-      <button class="btn-main" id="btn-show" onclick="reveal()">Megoldás</button>
-      <button class="btn-main hidden" id="btn-next" onclick="next()">Következő ➔</button>
+    <!-- SETTINGS -->
+    <div class="panel settings-panel">
+      <div class="settings-title" id="user-info-label">⚙️ Practice Settings</div>
+      <select id="lang-select" class="hidden" onchange="changeLanguage()"></select>
+      <select id="mode" onchange="switchMode()">
+        <option value="quiz">🎯 Multiple Choice (4 options)</option>
+        <option value="quiz-voice">🎯🎤 Quiz + Voice (Speak option)</option>
+        <option value="type">✍️ Typing Practice</option>
+        <option value="voice">🎤 Voice Practice (Recall)</option>
+        <option value="card">👀 Flashcards</option>
+        <option value="manage" id="opt-manage">⚙️ Manage Words (Admin)</option>
+      </select>
+      <div id="study-filters" style="display:flex; flex-direction:column; gap:8px;">
+        <select id="topic" onchange="filterWords()"></select>
+        <select id="dir" onchange="render()">
+          <option value="random">🔀 Random Direction</option>
+          <option value="hu-en">🇭🇺 Hungarian ➔ 🌍 Foreign</option>
+          <option value="en-hu">🌍 Foreign ➔ 🇭🇺 Hungarian</option>
+        </select>
+      </div>
     </div>
-    <p class="counter-text" id="count">0 / 0</p>
+
+    <!-- ADMIN VIEW -->
+    <div id="manage-view" class="hidden">
+      <div class="panel">
+        <h3 style="margin:0 0 6px 0; font-size:1.1rem;">➕ Add New Word</h3>
+        <input type="text" id="new-en" placeholder="Foreign word (required)">
+        <input type="text" id="new-hu" placeholder="Hungarian meaning (required)">
+        <input type="text" id="new-tema" list="tema-list" placeholder="Topic (e.g. Animals)">
+        <datalist id="tema-list"></datalist>
+        <input type="text" id="new-ex-en" placeholder="Foreign example sentence (optional)">
+        <input type="text" id="new-ex-hu" placeholder="Hungarian translation (optional)">
+        <label class="chk-row">
+          <input type="checkbox" id="new-dolg" checked> 🔥 Include in next Vocabulary Test
+        </label>
+        <button class="btn-main" id="btn-add" onclick="addNewWord()">Save to Sheet</button>
+        <div id="add-msg" class="msg"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 6px 0; font-size:1.1rem;">🔥 Vocabulary Test Manager</h3>
+        <input type="text" id="search-word" placeholder="🔍 Search word or topic..." oninput="renderManageList()">
+        <select id="manage-filter" onchange="renderManageList()">
+          <option value="newest">🕒 Newest first (All)</option>
+          <option value="dolgozat" id="opt-dolg-count">🔥 Selected for Test (X)</option>
+          <option value="oldest">📜 Oldest first</option>
+        </select>
+        <div id="manage-list" class="manage-list"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- BEÁLLÍTÁSOK / LEGÖRDÜLŐK -->
-  <div class="panel settings-panel">
-    <div class="settings-title">⚙️ Gyakorlás beállításai</div>
-    <select id="mode" onchange="switchMode()">
-      <option value="quiz">🎯 Feleletválasztós (4 opció)</option>
-      <option value="quiz-voice">🎯🎤 Kvíz + Beszéd (4 opció kimondása)</option>
-      <option value="type">✍️ Írásbeli gyakorlás (beírós)</option>
-      <option value="voice">🎤 Szóbeli gyakorlás (fejből)</option>
-      <option value="card">👀 Szókártya nézegető</option>
-      <option value="manage">⚙️ Szavak kezelése (Új / Dolgozat)</option>
-    </select>
-    <div id="study-filters" style="display:flex; flex-direction:column; gap:8px;">
-      <select id="topic" onchange="filterWords()">
-        <option value="dolgozat">🔥 Következő szódolgozat</option>
-        <option value="all">📚 Összes szó</option>
-      </select>
-      <select id="dir" onchange="render()">
-        <option value="random">🔀 Véletlen irány (HU / EN)</option>
-        <option value="hu-en">🇭🇺 Magyar ➔ 🇬🇧 Angol</option>
-        <option value="en-hu">🇬🇧 Angol ➔ 🇭🇺 Magyar</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- SZAVAK KEZELÉSE NÉZET -->
-  <div id="manage-view" class="hidden">
-    <div class="panel">
-      <h3 style="margin:0 0 6px 0; font-size:1.1rem;">➕ Új szó hozzáadása</h3>
-      <input type="text" id="new-en" placeholder="Angol szó (kötelező)">
-      <input type="text" id="new-hu" placeholder="Magyar jelentés (kötelező)">
-      <input type="text" id="new-tema" list="tema-list" placeholder="Témakör (pl. Állatok)">
-      <datalist id="tema-list"></datalist>
-      <input type="text" id="new-ex-en" placeholder="Példamondat angolul (opcionális)">
-      <input type="text" id="new-ex-hu" placeholder="Példamondat magyarul (opcionális)">
-      <label class="chk-row">
-        <input type="checkbox" id="new-dolg" checked> 🔥 Kell a következő szódolgozatba
-      </label>
-      <button class="btn-main" id="btn-add" onclick="addNewWord()">Mentés a táblázatba</button>
-      <div id="add-msg" class="msg"></div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 6px 0; font-size:1.1rem;">🔥 Szódolgozat lista kezelése</h3>
-      <input type="text" id="search-word" placeholder="🔍 Keresés szó vagy téma alapján..." oninput="renderManageList()">
-      <select id="manage-filter" onchange="renderManageList()">
-        <option value="newest">🕒 Legújabb szavak elöl (összes)</option>
-        <option value="dolgozat" id="opt-dolg-count">🔥 Kijelölve szódolgozatra (X)</option>
-        <option value="oldest">📜 Legrégebbi szavak elöl</option>
-      </select>
-      <div id="manage-list" class="manage-list"></div>
-    </div>
-  </div>
-
-    <p id="app-version" style="text-align:center; color:#9ca3af; font-size:0.75rem; margin-top:16px;">Verzió betöltése...</p>
+  <p id="app-version" style="text-align:center; color:#9ca3af; font-size:0.75rem; margin-top:16px;">Loading version...</p>
 </div>
 
-<script src="script.js?v=2.1"></script>
-<script src="voice.js?v=2.1"></script>
+<script src="i18n.js?v=4.0"></script>
+<script src="auth.js?v=4.0"></script>
+<script src="script.js?v=4.0"></script>
+<script src="voice.js?v=4.0"></script>
 </body>
 </html>
-
