@@ -51,20 +51,33 @@ function initAppAfterLogin() {
   if (isAdmin) optManage.classList.remove('hidden');
   else optManage.classList.add('hidden');
 
-  const langSel = document.getElementById('lang-select');
+    const langSel = document.getElementById('lang-select');
   langSel.innerHTML = "";
   const langs = CURRENT_USER.langs || ["Words_EN"];
-  langs.forEach(l => {
-    const o = document.createElement('option');
-    o.value = l;
-    o.textContent = "🌍 Language: " + l.replace('Words_', '');
-    langSel.appendChild(o);
-  });
 
-  if (langs.length > 1) langSel.classList.remove('hidden');
-  else langSel.classList.add('hidden');
+  if (isAdmin) {
+    // Adminnak marad a választó, de az első opció az összes engedélyezett lap egyszerre
+    if (langs.length > 1) {
+      const allOpt = document.createElement('option');
+      allOpt.value = langs.join(',');
+      allOpt.textContent = "🌍 Combined: All Allowed";
+      langSel.appendChild(allOpt);
+    }
+    langs.forEach(l => {
+      const o = document.createElement('option');
+      o.value = l;
+      o.textContent = "📁 Sheet: " + l.replace('Words_', '');
+      langSel.appendChild(o);
+    });
+    if (langs.length > 1) langSel.classList.remove('hidden');
+    else langSel.classList.add('hidden');
+    CURRENT_LANG = langs.length > 1 ? langs.join(',') : langs[0];
+  } else {
+    // Tanulónál elrejtjük a legördülőt, és automatikusan összefűzzük az összes engedélyezett tábláját
+    langSel.classList.add('hidden');
+    CURRENT_LANG = langs.join(',');
+  }
 
-  CURRENT_LANG = langs[0];
   applyUITexts();
   loadData();
 }
@@ -84,3 +97,4 @@ function logout() {
   document.getElementById('login-pass').value = "";
   document.getElementById('app-title').textContent = "🌍 Language Trainer";
 }
+
