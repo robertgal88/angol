@@ -38,3 +38,9 @@ button { cursor: pointer; }
 .toggle-on { background: #fef3c7; color: #b45309; }
 .toggle-off { background: #e5e7eb; color: #4b5563; }
 .hidden { display: none !important; }
+.voice-area { width: 100%; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.btn-mic { background: #10b981; color: #fff; border: none; font-weight: bold; font-size: 1.1rem; padding: 14px; border-radius: 12px; transition: 0.2s; }
+.btn-mic.listening { background: #ef4444; animation: pulse 1.2s infinite; }
+.heard-text { font-size: 0.9rem; color: #6b7280; font-style: italic; min-height: 20px; }
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
