@@ -213,9 +213,9 @@ function render() {
 function normalize(str) {
   return str
     .toLowerCase()
-    .replace(/\([^)]*\)/g, '')      // Zárójeles megjegyzések eltávolítása
-    .replace(/[.,!?;:'"„”\-]/g, '') // Írásjelek eltávolítása
-    .replace(/\s+/g, ' ')           // Dupla szóközök összevonása
+    .replace(/\([^)]*\)/g, '')       // Zárójeles megjegyzések eltávolítása
+    .replace(/[.,!?;:'"„”\-…]/g, '') // Írásjelek ÉS a három pont (…) eltávolítása
+    .replace(/\s+/g, ' ')            // Dupla szóközök összevonása
     .trim();
 }
 
