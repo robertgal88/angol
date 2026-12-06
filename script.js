@@ -173,9 +173,16 @@ function checkQuiz(btn, chosen) {
 }
 
 function applySpecificRow(chosen) {
-  const uVal = chosen.trim().toLowerCase(), matches = getMatches(LIST[IDX], EN_FIRST), tKey = EN_FIRST ? 'hu' : 'en';
-  const row = matches.find(r => r[tKey].split(/[,/]/).map(s => s.trim().toLowerCase()).includes(uVal));
-  if (row) { CUR_EN = row.en; formatExamples([row]); }
+  const cleanChosen = normalize(chosen);
+  const matches = getMatches(LIST[IDX], EN_FIRST);
+  const tKey = EN_FIRST ? 'hu' : 'en';
+  const row = matches.find(r => 
+    r[tKey].split(/[,/]/).some(s => normalize(s) === cleanChosen)
+  );
+  if (row) {
+    CUR_EN = row.en;
+    formatExamples([row]);
+  }
 }
 
 function render() {
@@ -203,18 +210,56 @@ function render() {
   else document.getElementById('btn-show').classList.remove('hidden');
 }
 
+function normalize(str) {
+  return str
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, '')      // Zárójeles megjegyzések eltávolítása
+    .replace(/[.,!?;:'"„”\-]/g, '') // Írásjelek eltávolítása
+    .replace(/\s+/g, ' ')           // Dupla szóközök összevonása
+    .trim();
+}
+
 function checkAns() {
-  const inp = document.getElementById('ans-input'), fb = document.getElementById('feedback'), uVal = inp.value.trim().toLowerCase();
-  if (!uVal) return;
-  const matched = VALID.find(a => a.toLowerCase() === uVal);
+  const inp = document.getElementById('ans-input'), fb = document.getElementById('feedback');
+  const rawUser = inp.value.trim();
+  const cleanUser = normalize(rawUser);
+  if (!cleanUser) return;
+
+  // Megnézzük, egyezik-e a tisztított vagy a nyers alakkal
+  const matched = VALID.find(a => normalize(a) === cleanUser || a.toLowerCase() === rawUser.toLowerCase());
+
   if (matched) {
     applySpecificRow(matched);
-    fb.textContent = VALID.length > 1 ? `🎉 Ügyes vagy! (${VALID.join(" / ")})` : "🎉 Ügyes vagy, helyes!"; fb.className = "msg ok"; finishCard();
+    const fullAnswerText = VALID.join(" / ");
+    // Ha több jelentés van, vagy zárójel/írásjel volt az eredetiben, megmutatja a pontos alakot
+    if (VALID.length > 1 || matched.toLowerCase() !== rawUser.toLowerCase()) {
+      fb.textContent = `🎉 Ügyes vagy! (${fullAnswerText})`;
+    } else {
+      fb.textContent = "🎉 Ügyes vagy, helyes!";
+    }
+    fb.className = "msg ok";
+    finishCard();
   } else {
-    if (uVal.length === 1 && !VALID.some(a => a.length === 1)) { fb.textContent = "⚠️ Csak 1 betűt írtál be! Írd be a teljes szót."; fb.className = "msg err"; inp.focus(); return; }
-    TRIES++; const left = 3 - TRIES;
-    if (left > 0) { fb.textContent = `❌ Nem jó, próbáld újra! (${left} lehetőség maradt)`; fb.className = "msg err"; inp.select(); }
-    else { fb.textContent = "❌ Elfogyott a 3 próbálkozás! Ezt a végén ismételjük."; fb.className = "msg err"; document.getElementById('back').classList.remove('hidden'); addFailed(LIST[IDX]); finishCard(); }
+    if (cleanUser.length === 1 && !VALID.some(a => normalize(a).length === 1)) {
+      fb.textContent = "⚠️ Csak 1 betűt írtál be! Írd be a teljes szót.";
+      fb.className = "msg err";
+      inp.focus();
+      return;
+    }
+
+    TRIES++;
+    const left = 3 - TRIES;
+    if (left > 0) {
+      fb.textContent = `❌ Nem jó, próbáld újra! (${left} lehetőség maradt)`;
+      fb.className = "msg err";
+      inp.select();
+    } else {
+      fb.textContent = "❌ Elfogyott a 3 próbálkozás! Ezt a végén ismételjük.";
+      fb.className = "msg err";
+      document.getElementById('back').classList.remove('hidden');
+      addFailed(LIST[IDX]);
+      finishCard();
+    }
   }
 }
 
