@@ -109,9 +109,12 @@ function speak(txt, rate) {
   const u = new SpeechSynthesisUtterance(txt);
   u.lang = 'en-US'; u.rate = rate; window.speechSynthesis.speak(u);
 }
-function sayWord(r) { if (CUR_EN) speak(CUR_EN, r); }
-function sayEx() { if (CUR_EX_EN) speak(CUR_EX_EN.split('\n').map(l => l.trim()).filter(Boolean).join('. '), 0.9); }
-
+function sayWord(r) { if (CUR_EN) speak(CUR_EN, r === 0.6 ? 0.45 : r); }
+function sayEx(rate = 0.85) {
+  if (!CUR_EX_EN) return;
+  const clean = CUR_EX_EN.split('\n').map(l => l.trim()).filter(Boolean).join('. ');
+  speak(clean, rate);
+}
 function filterWords() {
   const v = document.getElementById('topic').value;
   POOL = v === 'all' ? [...ALL] : (v === 'dolgozat' ? ALL.filter(w => w.dolgozat) : ALL.filter(w => w.tema === v));
