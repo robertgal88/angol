@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.2";
+const APP_VERSION = "v1.3";
 const EXEC_ID = "AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz"
 const API_URL = "https://script.google.com/macros/s/AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz/exec";
 
@@ -257,3 +257,16 @@ function next() {
     else { alert("🏆 Gratulálok! Minden szót hibátlanul megtanultál! Újrakezdjük a paklit."); filterWords(); }
   } else render();
 }
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const nextBtn = document.getElementById('btn-next');
+    const showBtn = document.getElementById('btn-show');
+    if (nextBtn && !nextBtn.classList.contains('hidden')) {
+      e.preventDefault();
+      next();
+    } else if (showBtn && !showBtn.classList.contains('hidden')) {
+      e.preventDefault();
+      reveal();
+    }
+  }
+});
