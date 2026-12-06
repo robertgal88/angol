@@ -1,3 +1,4 @@
+const EXEC_ID = "AKfycbxCafS4WfVCLvIm8gSDHFI7SMDeGDVHcWvZxbRL-VdDiALCBhRKCQdSKAwlMLxeXlZM"
 const API_URL = "https://script.google.com/macros/s/AKfycbxCafS4WfVCLvIm8gSDHFI7SMDeGDVHcWvZxbRL-VdDiALCBhRKCQdSKAwlMLxeXlZM/exec";
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
