@@ -1,9 +1,9 @@
-const APP_VERSION = "v1.9";
+const APP_VERSION = "v2.0";
 const EXEC_ID = "AKfycbzqLHxgcukR5AIFh72-WQWePaxXxdVOurhKYdVpEaXmjK4ukvVqSXcgkCJRUb-ujSpv"
 const API_URL = "https://script.google.com/macros/s/AKfycbzqLHxgcukR5AIFh72-WQWePaxXxdVOurhKYdVpEaXmjK4ukvVqSXcgkCJRUb-ujSpv/exec";
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
-let CUR_EN = "", CUR_EX_EN = "", CUR_EX_FULL = "", EN_FIRST = true, IS_SOLVED = false, IS_RETRY = false;
+let CUR_EN = "", CUR_EX_EN = "", CUR_EX_FULL = "", EN_FIRST = true, IS_SOLVED = false, IS_RETRY = false, JUST_CHECKED = false;
 
 window.onload = async () => {
   const verEl = document.getElementById('app-version');
@@ -24,25 +24,16 @@ async function loadData() {
 }
 
 function normalize(str) {
-  return String(str)
-    .toLowerCase()
-    .replace(/\([^)]*\)/g, '')
-    .replace(/[.,!?;:'"„”\-…–—]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return String(str).toLowerCase().replace(/\([^)]*\)/g, '').replace(/[.,!?;:'"„”\-…–—]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 function updateTopicDropdowns() {
-  const sel = document.getElementById('topic');
-  const dl = document.getElementById('tema-list');
-  const curVal = sel.value;
+  const sel = document.getElementById('topic'), dl = document.getElementById('tema-list'), curVal = sel.value;
   sel.innerHTML = `<option value="dolgozat">🔥 Következő szódolgozat</option><option value="all">📚 Összes szó</option>`;
   dl.innerHTML = "";
   [...new Set(ALL.map(x => x.tema))].forEach(t => {
-    const o = document.createElement('option');
-    o.value = t; o.textContent = "📁 " + t; sel.appendChild(o);
-    const dOpt = document.createElement('option');
-    dOpt.value = t; dl.appendChild(dOpt);
+    const o = document.createElement('option'); o.value = t; o.textContent = "📁 " + t; sel.appendChild(o);
+    const dOpt = document.createElement('option'); dOpt.value = t; dl.appendChild(dOpt);
   });
   if ([...sel.options].some(o => o.value === curVal)) sel.value = curVal;
 }
@@ -63,22 +54,15 @@ function switchMode() {
 }
 
 async function addNewWord() {
-  const en = document.getElementById('new-en').value.trim();
-  const hu = document.getElementById('new-hu').value.trim();
+  const en = document.getElementById('new-en').value.trim(), hu = document.getElementById('new-hu').value.trim();
   const tema = document.getElementById('new-tema').value.trim() || "Általános";
-  const peldaEn = document.getElementById('new-ex-en').value.trim();
-  const peldaHu = document.getElementById('new-ex-hu').value.trim();
+  const peldaEn = document.getElementById('new-ex-en').value.trim(), peldaHu = document.getElementById('new-ex-hu').value.trim();
   const dolgozat = document.getElementById('new-dolg').checked;
   const msg = document.getElementById('add-msg'), btn = document.getElementById('btn-add');
-
   if (!en || !hu) { msg.textContent = "⚠️ Az angol és magyar szó kötelező!"; msg.className = "msg err"; return; }
   btn.disabled = true; btn.textContent = "Mentés folyamatban...";
   try {
-    await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "add", en, hu, tema, dolgozat, peldaEn, peldaHu })
-    });
+    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "add", en, hu, tema, dolgozat, peldaEn, peldaHu }) });
     document.getElementById('new-en').value = ""; document.getElementById('new-hu').value = "";
     document.getElementById('new-ex-en').value = ""; document.getElementById('new-ex-hu').value = "";
     msg.textContent = "✅ Elmentve a Google Táblázatba!"; msg.className = "msg ok";
@@ -89,65 +73,42 @@ async function addNewWord() {
 
 function renderManageList() {
   const q = document.getElementById('search-word').value.trim().toLowerCase();
-  const filterMode = document.getElementById('manage-filter') ? document.getElementById('manage-filter').value : 'newest';
-  const container = document.getElementById('manage-list');
-  container.innerHTML = "";
-
-  let filtered = ALL.filter(w => 
-    w.en.toLowerCase().includes(q) || 
-    w.hu.toLowerCase().includes(q) || 
-    w.tema.toLowerCase().includes(q)
-  );
-
-  if (filterMode === 'dolgozat') {
-    filtered = filtered.filter(w => w.dolgozat);
-    filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0) || b.row - a.row);
-  } else if (filterMode === 'newest') {
-    filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0) || b.row - a.row);
-  } else {
-    filtered.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0) || a.row - b.row);
-  }
-
+  const filterSelect = document.getElementById('manage-filter');
+  const filterMode = filterSelect ? filterSelect.value : 'newest';
+  const container = document.getElementById('manage-list'); container.innerHTML = "";
+  const dolgCount = ALL.filter(w => w.dolgozat).length;
+  const optDolg = document.getElementById('opt-dolg-count');
+  if (optDolg) optDolg.textContent = `🔥 Kijelölve szódolgozatra (X) – ${dolgCount} db`;
+  let filtered = ALL.filter(w => w.en.toLowerCase().includes(q) || w.hu.toLowerCase().includes(q) || w.tema.toLowerCase().includes(q));
+  if (filterMode === 'dolgozat') { filtered = filtered.filter(w => w.dolgozat); filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0) || b.row - a.row); }
+  else if (filterMode === 'newest') filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0) || b.row - a.row);
+  else filtered.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0) || a.row - b.row);
   const limit = (q || filterMode === 'dolgozat') ? filtered.length : 80;
-
   filtered.slice(0, limit).forEach(w => {
     const div = document.createElement('div'); div.className = 'm-item';
     const dateStr = w.timestamp ? new Date(w.timestamp).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' }) + " • " : "";
     div.innerHTML = `<div class="m-info"><strong>${w.en}</strong> – ${w.hu}<br><span class="m-tag">${dateStr}${w.tema}</span></div>`;
-    const btn = document.createElement('button');
-    btn.className = `toggle-btn ${w.dolgozat ? 'toggle-on' : 'toggle-off'}`;
-    btn.textContent = w.dolgozat ? "🔥 Dolgozat (X)" : "Nincs jelölve";
-    btn.onclick = () => toggleDolgozat(w, btn);
+    const btn = document.createElement('button'); btn.className = `toggle-btn ${w.dolgozat ? 'toggle-on' : 'toggle-off'}`;
+    btn.textContent = w.dolgozat ? "🔥 Dolgozat (X)" : "Nincs jelölve"; btn.onclick = () => toggleDolgozat(w, btn);
     div.appendChild(btn); container.appendChild(div);
   });
 }
 
 async function toggleDolgozat(w, btn) {
-  const newState = !w.dolgozat;
-  btn.disabled = true; btn.textContent = "Mentés...";
+  const newState = !w.dolgozat; btn.disabled = true; btn.textContent = "Mentés...";
   try {
-    await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "toggle", row: w.row, en: w.en, dolgozat: newState })
-    });
-    w.dolgozat = newState;
-    renderManageList();
+    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "toggle", row: w.row, en: w.en, dolgozat: newState }) });
+    w.dolgozat = newState; renderManageList();
   } catch (e) { btn.textContent = "Hiba!"; }
   btn.disabled = false;
 }
 function speak(txt, rate) {
   if (!txt || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt);
-  u.lang = 'en-US'; u.rate = rate; window.speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = rate; window.speechSynthesis.speak(u);
 }
 function sayWord(r) { if (CUR_EN) speak(CUR_EN, r === 0.6 ? 0.45 : r); }
-function sayEx(rate = 0.85) {
-  if (!CUR_EX_EN) return;
-  const clean = CUR_EX_EN.split('\n').map(l => l.trim()).filter(Boolean).join('. ');
-  speak(clean, rate);
-}
+function sayEx(rate = 0.85) { if (CUR_EX_EN) speak(CUR_EX_EN.split('\n').map(l => l.trim()).filter(Boolean).join('. '), rate); }
 
 function filterWords() {
   const v = document.getElementById('topic').value;
@@ -167,14 +128,13 @@ function formatExamples(rows) {
     if (r.peldaEn) { enList.push(r.peldaEn); fullList.push(r.peldaHu ? `${r.peldaEn}\n(${r.peldaHu})` : r.peldaEn); }
     else if (r.peldaHu) fullList.push(r.peldaHu);
   });
-  CUR_EX_EN = [...new Set(enList)].join("\n\n");
-  CUR_EX_FULL = [...new Set(fullList)].join("\n\n");
+  CUR_EX_EN = [...new Set(enList)].join("\n\n"); CUR_EX_FULL = [...new Set(fullList)].join("\n\n");
 }
 
 function updateExampleDisplay() { document.getElementById('ex-text').textContent = (IS_SOLVED ? CUR_EX_FULL : CUR_EX_EN) || "Nincs példamondat."; }
 function addFailed(w) { if (!FAILED.some(f => f.en === w.en && f.hu === w.hu)) FAILED.push(w); }
 
-function buildQuiz(w) {
+function buildQuiz(w, isVoiceMode = false) {
   const qBox = document.getElementById('quiz-box'); qBox.innerHTML = "";
   const tKey = EN_FIRST ? 'hu' : 'en', correctChoice = w[tKey].split(/[,/]/)[0].trim();
   const validLower = VALID.map(v => normalize(v));
@@ -188,7 +148,9 @@ function buildQuiz(w) {
   distractors.sort(() => Math.random() - 0.5);
   [correctChoice, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5).forEach(opt => {
     const btn = document.createElement('button'); btn.className = 'q-opt'; btn.textContent = opt;
-    btn.onclick = () => checkQuiz(btn, opt); qBox.appendChild(btn);
+    if (isVoiceMode) { btn.style.cursor = "default"; btn.style.pointerEvents = "none"; }
+    else btn.onclick = () => checkQuiz(btn, opt);
+    qBox.appendChild(btn);
   });
 }
 
@@ -214,10 +176,11 @@ function applySpecificRow(chosen) {
 
 function render() {
   const f = document.getElementById('front'), b = document.getElementById('back'), exBox = document.getElementById('ex-box');
-  const typeBox = document.getElementById('type-box'), quizBox = document.getElementById('quiz-box'), inp = document.getElementById('ans-input');
-  const fb = document.getElementById('feedback'), mode = document.getElementById('mode').value, audioBar = document.getElementById('audio-bar');
-  b.classList.add('hidden'); typeBox.classList.add('hidden'); quizBox.classList.add('hidden');
+  const typeBox = document.getElementById('type-box'), quizBox = document.getElementById('quiz-box'), voiceBox = document.getElementById('voice-box');
+  const inp = document.getElementById('ans-input'), fb = document.getElementById('feedback'), mode = document.getElementById('mode').value, audioBar = document.getElementById('audio-bar');
+  b.classList.add('hidden'); typeBox.classList.add('hidden'); quizBox.classList.add('hidden'); voiceBox.classList.add('hidden');
   document.getElementById('btn-show').classList.add('hidden'); document.getElementById('btn-next').classList.add('hidden');
+  document.getElementById('heard-text').textContent = "";
   fb.textContent = ""; fb.className = "msg"; inp.value = ""; inp.disabled = false; document.getElementById('btn-check').disabled = false;
   TRIES = 0; IS_SOLVED = false;
   if (!LIST.length) { f.textContent = "Nincs szó!"; audioBar.classList.add('hidden'); exBox.classList.add('hidden'); document.getElementById('badge').textContent = "-"; document.getElementById('count').textContent = "0 / 0"; return; }
@@ -233,7 +196,9 @@ function render() {
   document.getElementById('badge').textContent = (IS_RETRY ? "🔁 Ismétlés • " : "") + w.tema;
   document.getElementById('count').textContent = `${IDX + 1} / ${LIST.length} szó` + (FAILED.length ? ` (Ismétlésre vár: ${FAILED.length})` : "");
   if (mode === 'type') { typeBox.classList.remove('hidden'); setTimeout(() => inp.focus(), 100); }
-  else if (mode === 'quiz') { quizBox.classList.remove('hidden'); buildQuiz(w); }
+  else if (mode === 'quiz') { quizBox.classList.remove('hidden'); buildQuiz(w, false); }
+  else if (mode === 'quiz-voice') { quizBox.classList.remove('hidden'); voiceBox.classList.remove('hidden'); buildQuiz(w, true); }
+  else if (mode === 'voice') { voiceBox.classList.remove('hidden'); }
   else document.getElementById('btn-show').classList.remove('hidden');
 }
 
@@ -256,14 +221,13 @@ function checkAns() {
 }
 
 function finishCard() {
-  JUST_CHECKED = true;
-  setTimeout(() => { JUST_CHECKED = false; }, 100);
+  JUST_CHECKED = true; setTimeout(() => { JUST_CHECKED = false; }, 100);
   IS_SOLVED = true; updateExampleDisplay();
   document.getElementById('ans-input').disabled = true; document.getElementById('btn-check').disabled = true;
+  document.getElementById('voice-box').classList.add('hidden');
   document.getElementById('btn-next').classList.remove('hidden'); document.getElementById('audio-bar').classList.remove('hidden');
   if (CUR_EX_FULL) document.getElementById('ex-box').classList.remove('hidden');
 }
-
 
 function reveal() {
   IS_SOLVED = true; updateExampleDisplay();
@@ -280,22 +244,11 @@ function next() {
   } else render();
 }
 
-let JUST_CHECKED = false;
-
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
-    if (JUST_CHECKED) {
-      JUST_CHECKED = false;
-      return;
-    }
-    const nextBtn = document.getElementById('btn-next');
-    const showBtn = document.getElementById('btn-show');
-    if (nextBtn && !nextBtn.classList.contains('hidden')) {
-      e.preventDefault();
-      next();
-    } else if (showBtn && !showBtn.classList.contains('hidden')) {
-      e.preventDefault();
-      reveal();
-    }
+    if (JUST_CHECKED) { JUST_CHECKED = false; return; }
+    const nextBtn = document.getElementById('btn-next'), showBtn = document.getElementById('btn-show');
+    if (nextBtn && !nextBtn.classList.contains('hidden')) { e.preventDefault(); next(); }
+    else if (showBtn && !showBtn.classList.contains('hidden')) { e.preventDefault(); reveal(); }
   }
 });
