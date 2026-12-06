@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.3";
+const APP_VERSION = "v1.4";
 const EXEC_ID = "AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz"
 const API_URL = "https://script.google.com/macros/s/AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz/exec";
 
