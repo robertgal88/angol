@@ -237,11 +237,14 @@ function checkAns() {
 }
 
 function finishCard() {
+  JUST_CHECKED = true;
+  setTimeout(() => { JUST_CHECKED = false; }, 100);
   IS_SOLVED = true; updateExampleDisplay();
   document.getElementById('ans-input').disabled = true; document.getElementById('btn-check').disabled = true;
   document.getElementById('btn-next').classList.remove('hidden'); document.getElementById('audio-bar').classList.remove('hidden');
   if (CUR_EX_FULL) document.getElementById('ex-box').classList.remove('hidden');
 }
+
 
 function reveal() {
   IS_SOLVED = true; updateExampleDisplay();
@@ -259,6 +262,25 @@ function next() {
 }
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
+    const nextBtn = document.getElementById('btn-next');
+    const showBtn = document.getElementById('btn-show');
+    if (nextBtn && !nextBtn.classList.contains('hidden')) {
+      e.preventDefault();
+      next();
+    } else if (showBtn && !showBtn.classList.contains('hidden')) {
+      e.preventDefault();
+      reveal();
+    }
+  }
+});
+let JUST_CHECKED = false;
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    if (JUST_CHECKED) {
+      JUST_CHECKED = false;
+      return;
+    }
     const nextBtn = document.getElementById('btn-next');
     const showBtn = document.getElementById('btn-show');
     if (nextBtn && !nextBtn.classList.contains('hidden')) {
