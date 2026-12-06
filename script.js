@@ -1,10 +1,15 @@
+const APP_VERSION = "v1.2";
 const EXEC_ID = "AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz"
 const API_URL = "https://script.google.com/macros/s/AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz/exec";
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
 let CUR_EN = "", CUR_EX_EN = "", CUR_EX_FULL = "", EN_FIRST = true, IS_SOLVED = false, IS_RETRY = false;
 
-window.onload = async () => { await loadData(); };
+window.onload = async () => {
+  const verEl = document.getElementById('app-version');
+  if (verEl) verEl.textContent = "Verzió: " + APP_VERSION;
+  await loadData();
+};
 
 async function loadData() {
   try {
@@ -16,6 +21,15 @@ async function loadData() {
   } catch (e) {
     document.getElementById('front').textContent = "Hiba a táblázat elérésekor!";
   }
+}
+
+function normalize(str) {
+  return String(str)
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[.,!?;:'"„”\-…–—]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function updateTopicDropdowns() {
@@ -115,6 +129,7 @@ function sayEx(rate = 0.85) {
   const clean = CUR_EX_EN.split('\n').map(l => l.trim()).filter(Boolean).join('. ');
   speak(clean, rate);
 }
+
 function filterWords() {
   const v = document.getElementById('topic').value;
   POOL = v === 'all' ? [...ALL] : (v === 'dolgozat' ? ALL.filter(w => w.dolgozat) : ALL.filter(w => w.tema === v));
@@ -143,13 +158,13 @@ function addFailed(w) { if (!FAILED.some(f => f.en === w.en && f.hu === w.hu)) F
 function buildQuiz(w) {
   const qBox = document.getElementById('quiz-box'); qBox.innerHTML = "";
   const tKey = EN_FIRST ? 'hu' : 'en', correctChoice = w[tKey].split(/[,/]/)[0].trim();
-  const validLower = VALID.map(v => v.toLowerCase());
+  const validLower = VALID.map(v => normalize(v));
   let sameCat = POOL.filter(item => item.tema === w.tema);
   if (sameCat.length < 4) sameCat = [...POOL];
   let distractors = [];
   sameCat.forEach(item => {
     const c = item[tKey].split(/[,/]/)[0].trim();
-    if (c && !validLower.includes(c.toLowerCase()) && !distractors.includes(c)) distractors.push(c);
+    if (c && !validLower.includes(normalize(c)) && !distractors.includes(c)) distractors.push(c);
   });
   distractors.sort(() => Math.random() - 0.5);
   [correctChoice, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5).forEach(opt => {
@@ -159,30 +174,23 @@ function buildQuiz(w) {
 }
 
 function checkQuiz(btn, chosen) {
-  const fb = document.getElementById('feedback'), isRight = VALID.some(v => v.toLowerCase() === chosen.toLowerCase());
+  const fb = document.getElementById('feedback'), isRight = VALID.some(v => normalize(v) === normalize(chosen));
   const allBtns = document.querySelectorAll('.q-opt'); allBtns.forEach(b => b.disabled = true);
   if (isRight) {
     btn.classList.add('correct'); applySpecificRow(chosen);
     fb.textContent = VALID.length > 1 ? `🎉 Ügyes vagy! (${VALID.join(" / ")})` : "🎉 Ügyes vagy, helyes!"; fb.className = "msg ok";
   } else {
     btn.classList.add('wrong');
-    allBtns.forEach(b => { if (VALID.some(v => v.toLowerCase() === b.textContent.toLowerCase())) b.classList.add('correct'); });
+    allBtns.forEach(b => { if (VALID.some(v => normalize(v) === normalize(b.textContent))) b.classList.add('correct'); });
     fb.textContent = "❌ Sajnos nem ez az! Ezt a végén még ismételjük."; fb.className = "msg err"; addFailed(LIST[IDX]);
   }
   finishCard();
 }
 
 function applySpecificRow(chosen) {
-  const cleanChosen = normalize(chosen);
-  const matches = getMatches(LIST[IDX], EN_FIRST);
-  const tKey = EN_FIRST ? 'hu' : 'en';
-  const row = matches.find(r => 
-    r[tKey].split(/[,/]/).some(s => normalize(s) === cleanChosen)
-  );
-  if (row) {
-    CUR_EN = row.en;
-    formatExamples([row]);
-  }
+  const cleanChosen = normalize(chosen), matches = getMatches(LIST[IDX], EN_FIRST), tKey = EN_FIRST ? 'hu' : 'en';
+  const row = matches.find(r => r[tKey].split(/[,/]/).some(s => normalize(s) === cleanChosen));
+  if (row) { CUR_EN = row.en; formatExamples([row]); }
 }
 
 function render() {
@@ -210,54 +218,21 @@ function render() {
   else document.getElementById('btn-show').classList.remove('hidden');
 }
 
-function normalize(str) {
-  return String(str)
-    .toLowerCase()
-    .replace(/\([^)]*\)/g, '')          // Zárójeles megjegyzések törlése
-    .replace(/[.,!?;:'"„”\-…–—]/g, '')  // Írásjelek és három pont törlése
-    .replace(/\s+/g, ' ')               // Felesleges szóközök összevonása
-    .trim();
-}
-
 function checkAns() {
   const inp = document.getElementById('ans-input'), fb = document.getElementById('feedback');
-  const rawUser = inp.value.trim();
-  const cleanUser = normalize(rawUser);
+  const rawUser = inp.value.trim(), cleanUser = normalize(rawUser);
   if (!cleanUser) return;
-
   const matched = VALID.find(a => normalize(a) === cleanUser || a.toLowerCase() === rawUser.toLowerCase());
-
   if (matched) {
     applySpecificRow(matched);
     const fullAnswerText = VALID.join(" / ");
-    if (VALID.length > 1 || matched.toLowerCase() !== rawUser.toLowerCase()) {
-      fb.textContent = `🎉 Ügyes vagy! (${fullAnswerText})`;
-    } else {
-      fb.textContent = "🎉 Ügyes vagy, helyes!";
-    }
-    fb.className = "msg ok";
-    finishCard();
+    fb.textContent = (VALID.length > 1 || matched.toLowerCase() !== rawUser.toLowerCase()) ? `🎉 Ügyes vagy! (${fullAnswerText})` : "🎉 Ügyes vagy, helyes!";
+    fb.className = "msg ok"; finishCard();
   } else {
-    if (cleanUser.length === 1 && !VALID.some(a => normalize(a).length === 1)) {
-      fb.textContent = "⚠️ Csak 1 betűt írtál be! Írd be a teljes szót.";
-      fb.className = "msg err";
-      inp.focus();
-      return;
-    }
-
-    TRIES++;
-    const left = 3 - TRIES;
-    if (left > 0) {
-      fb.textContent = `❌ Nem jó, próbáld újra! (${left} lehetőség maradt)`;
-      fb.className = "msg err";
-      inp.select();
-    } else {
-      fb.textContent = "❌ Elfogyott a 3 próbálkozás! Ezt a végén ismételjük.";
-      fb.className = "msg err";
-      document.getElementById('back').classList.remove('hidden');
-      addFailed(LIST[IDX]);
-      finishCard();
-    }
+    if (cleanUser.length === 1 && !VALID.some(a => normalize(a).length === 1)) { fb.textContent = "⚠️ Csak 1 betűt írtál be! Írd be a teljes szót."; fb.className = "msg err"; inp.focus(); return; }
+    TRIES++; const left = 3 - TRIES;
+    if (left > 0) { fb.textContent = `❌ Nem jó, próbáld újra! (${left} lehetőség maradt)`; fb.className = "msg err"; inp.select(); }
+    else { fb.textContent = "❌ Elfogyott a 3 próbálkozás! Ezt a végén ismételjük."; fb.className = "msg err"; document.getElementById('back').classList.remove('hidden'); addFailed(LIST[IDX]); finishCard(); }
   }
 }
 
