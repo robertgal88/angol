@@ -1,6 +1,7 @@
 let ACTIVE_REC = null;
 
 function startListening() {
+  const t = getUI();
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const fb = document.getElementById('feedback');
   const heardEl = document.getElementById('heard-text');
@@ -8,12 +9,11 @@ function startListening() {
   const mode = document.getElementById('mode').value;
 
   if (!SpeechRec) {
-    fb.textContent = "⚠️ Ez a böngésző nem támogatja a beszédfelismerést!";
+    fb.textContent = "⚠️ Speech recognition not supported in this browser!";
     fb.className = "msg err";
     return;
   }
 
-  // Ha már figyel, leállítjuk
   if (ACTIVE_REC) {
     try { ACTIVE_REC.stop(); } catch (e) {}
     ACTIVE_REC = null;
@@ -22,13 +22,13 @@ function startListening() {
 
   const recognition = new SpeechRec();
   ACTIVE_REC = recognition;
-  recognition.lang = EN_FIRST ? 'hu-HU' : 'en-US';
+  recognition.lang = FOR_FIRST ? 'hu-HU' : t.langCode;
   recognition.continuous = false;
   recognition.interimResults = true;
   recognition.maxAlternatives = 5;
 
   micBtn.classList.add('listening');
-  micBtn.textContent = "🔴 Figyelek... Mondd ki!";
+  micBtn.textContent = t.micListening;
   fb.textContent = "";
   heardEl.textContent = "";
 
@@ -44,15 +44,12 @@ function startListening() {
 
     const results = [];
     for (let r = 0; r < event.results.length; r++) {
-      for (let i = 0; i < event.results[r].length; i++) {
-        results.push(event.results[r][i].transcript);
-      }
+      for (let i = 0; i < event.results[r].length; i++) results.push(event.results[r][i].transcript);
     }
 
     const latestText = results[results.length - 1] || results[0];
-    heardEl.textContent = `Ezt hallottam: "${latestText}"`;
+    heardEl.textContent = `${t.heard} "${latestText}"`;
 
-    // Folyamatos ellenőrzés: amint elhangzik a jó szó, azonnal elfogadja
     let matched = null;
     for (let spoken of results) {
       const cleanSpoken = fixWords(spoken);
@@ -72,13 +69,12 @@ function startListening() {
           if (VALID.some(v => fixWords(v) === fixWords(b.textContent))) b.classList.add('correct');
         });
       }
-      fb.textContent = VALID.length > 1 ? `🎉 Szuper kiejtés! (${VALID.join(" / ")})` : "🎉 Szuper, helyes válasz!";
+      fb.textContent = VALID.length > 1 ? `${t.correctMulti} (${VALID.join(" / ")})` : t.correctMsg;
       fb.className = "msg ok";
       finishCard();
       return;
     }
 
-    // Ha végleges eredmény született, de nem a jó szó volt
     const lastResult = event.results[event.results.length - 1];
     if (lastResult && lastResult.isFinal && !alreadySolved) {
       if (mode === 'quiz-voice') {
@@ -94,10 +90,10 @@ function startListening() {
       TRIES++;
       const left = 3 - TRIES;
       if (left > 0) {
-        fb.textContent = `❌ Nem egészen, próbáld újra! (${left} lehetőség maradt)`;
+        fb.textContent = `${t.tryAgain} (${left} ${t.attemptsLeft})`;
         fb.className = "msg err";
       } else {
-        fb.textContent = "❌ Elfogyott a 3 próbálkozás! Ezt a végén ismételjük.";
+        fb.textContent = t.outOfTries;
         fb.className = "msg err";
         if (mode === 'quiz-voice') {
           document.querySelectorAll('.q-opt').forEach(b => {
@@ -114,18 +110,16 @@ function startListening() {
 
   recognition.onerror = (e) => {
     if (alreadySolved) return;
-    fb.textContent = e.error === 'not-allowed'
-      ? "⚠️ Engedélyezd a mikrofont a böngészőben!"
-      : "⚠️ Nem hallottam tisztán, nyomd meg újra a mikrofont!";
+    fb.textContent = e.error === 'not-allowed' ? "⚠️ Allow microphone access!" : "⚠️ Didn't catch that, tap again!";
     fb.className = "msg err";
   };
 
   recognition.onend = () => {
     ACTIVE_REC = null;
     micBtn.classList.remove('listening');
-    micBtn.textContent = "🎤 Nyomd meg és beszélj!";
+    micBtn.textContent = t.micStart;
     if (!gotAnySpeech && !alreadySolved && !fb.textContent) {
-      fb.textContent = "⚠️ Nem érzékeltem hangot, nyomd meg újra és beszélj kicsit hangosabban!";
+      fb.textContent = "⚠️ No speech detected, try again!";
       fb.className = "msg err";
     }
   };
