@@ -29,11 +29,14 @@
 
       <div id="feedback" class="msg"></div>
       <div class="w-sub hidden" id="back"></div>
-      <div class="ex-box hidden" id="ex-box">
+            <div class="ex-box hidden" id="ex-box">
         <span id="ex-text"></span>
-        <button class="audio-btn" onclick="sayEx()">🔊</button>
+        <div style="display:flex; gap:4px; flex-shrink:0;">
+          <button class="audio-btn" onclick="sayEx(0.85)">🔊</button>
+          <button class="audio-btn" onclick="sayEx(0.45)">🐢</button>
+        </div>
       </div>
-    </div>
+
 
     <div class="row">
       <button class="btn-main" id="btn-show" onclick="reveal()">Megoldás</button>
