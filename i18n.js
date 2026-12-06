@@ -116,17 +116,17 @@ const UI_TEXTS = {
 };
 
 function getUI() {
-  // A "Words_EN_Fiam" vagy "Words_FR_Robert" névből kiveszi az első két betűt ("EN", "FR", "DE")
-  const parts = CURRENT_LANG.replace('Words_', '').split('_');
+  const firstSheet = CURRENT_LANG.split(',')[0].trim();
+  const parts = firstSheet.replace('Words_', '').split('_');
   const code = (parts[0] || 'EN').toUpperCase();
   return UI_TEXTS[code] || UI_TEXTS.EN;
 }
 
 function applyUITexts() {
   const t = getUI();
-  // Ha van szint/név a munkalap végén (pl. Words_EN_Fiam), azt is kiírja a címbe
-  const parts = CURRENT_LANG.replace('Words_', '').split('_');
-  const subLabel = parts.length > 1 ? ` (${parts.slice(1).join(' ')})` : '';
+  const isCombined = CURRENT_LANG.includes(',');
+  const parts = CURRENT_LANG.split(',')[0].trim().replace('Words_', '').split('_');
+  const subLabel = !isCombined && parts.length > 1 ? ` (${parts.slice(1).join(' ')})` : '';
   document.getElementById('app-title').textContent = t.title + subLabel;
 
   document.getElementById('btn-logout').textContent = t.logout;
