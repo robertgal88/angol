@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Angol Gyakorló</title>
-  <link rel="stylesheet" href="style.css?v=1.2">
+  <link rel="stylesheet" href="style.css?v=2.0">
 </head>
 <body>
 <div class="box">
@@ -26,6 +26,11 @@
       </div>
 
       <div id="quiz-box" class="quiz-area hidden"></div>
+
+      <div id="voice-box" class="voice-area hidden">
+        <button class="btn-mic" id="btn-mic" onclick="startListening()">🎤 Nyomd meg és beszélj!</button>
+        <div id="heard-text" class="heard-text"></div>
+      </div>
 
       <div id="feedback" class="msg"></div>
       <div class="w-sub hidden" id="back"></div>
@@ -50,7 +55,9 @@
     <div class="settings-title">⚙️ Gyakorlás beállításai</div>
     <select id="mode" onchange="switchMode()">
       <option value="quiz">🎯 Feleletválasztós (4 opció)</option>
+      <option value="quiz-voice">🎯🎤 Kvíz + Beszéd (4 opció kimondása)</option>
       <option value="type">✍️ Írásbeli gyakorlás (beírós)</option>
+      <option value="voice">🎤 Szóbeli gyakorlás (fejből)</option>
       <option value="card">👀 Szókártya nézegető</option>
       <option value="manage">⚙️ Szavak kezelése (Új / Dolgozat)</option>
     </select>
@@ -84,7 +91,7 @@
       <div id="add-msg" class="msg"></div>
     </div>
 
-        <div class="panel">
+    <div class="panel">
       <h3 style="margin:0 0 6px 0; font-size:1.1rem;">🔥 Szódolgozat lista kezelése</h3>
       <input type="text" id="search-word" placeholder="🔍 Keresés szó vagy téma alapján..." oninput="renderManageList()">
       <select id="manage-filter" onchange="renderManageList()">
@@ -94,11 +101,11 @@
       </select>
       <div id="manage-list" class="manage-list"></div>
     </div>
-
+  </div>
 
   <p id="app-version" style="text-align:center; color:#9ca3af; font-size:0.75rem; margin-top:16px;">Verzió betöltése...</p>
 </div>
 
-<script src="script.js?v=1.9"></script>
+<script src="script.js?v=2.0"></script>
 </body>
 </html>
