@@ -84,16 +84,21 @@
       <div id="add-msg" class="msg"></div>
     </div>
 
-    <div class="panel">
+        <div class="panel">
       <h3 style="margin:0 0 6px 0; font-size:1.1rem;">🔥 Szódolgozat lista kezelése</h3>
       <input type="text" id="search-word" placeholder="🔍 Keresés szó vagy téma alapján..." oninput="renderManageList()">
+      <select id="manage-filter" onchange="renderManageList()">
+        <option value="newest">🕒 Legújabb szavak elöl (összes)</option>
+        <option value="dolgozat" id="opt-dolg-count">🔥 Kijelölve szódolgozatra (X)</option>
+        <option value="oldest">📜 Legrégebbi szavak elöl</option>
+      </select>
       <div id="manage-list" class="manage-list"></div>
     </div>
-  </div>
+
 
   <p id="app-version" style="text-align:center; color:#9ca3af; font-size:0.75rem; margin-top:16px;">Verzió betöltése...</p>
 </div>
 
-<script src="script.js?v=1.7"></script>
+<script src="script.js?v=1.9"></script>
 </body>
 </html>
