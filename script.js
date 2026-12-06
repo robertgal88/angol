@@ -1,5 +1,5 @@
-const EXEC_ID = "AKfycbxCafS4WfVCLvIm8gSDHFI7SMDeGDVHcWvZxbRL-VdDiALCBhRKCQdSKAwlMLxeXlZM"
-const API_URL = "https://script.google.com/macros/s/AKfycbxCafS4WfVCLvIm8gSDHFI7SMDeGDVHcWvZxbRL-VdDiALCBhRKCQdSKAwlMLxeXlZM/exec";
+const EXEC_ID = "AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz"
+const API_URL = "https://script.google.com/macros/s/AKfycbzEj_TImkT-FwznXyz6pI-_yrmcjUXFI58g3Hu6earFPOCfC7xDxjMB2qTHnNfvEDTz/exec";
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
 let CUR_EN = "", CUR_EX_EN = "", CUR_EX_FULL = "", EN_FIRST = true, IS_SOLVED = false, IS_RETRY = false;
