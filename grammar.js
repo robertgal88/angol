@@ -30,11 +30,25 @@ function getPluralForm(singular) {
 }
 
 function getCorrectArticle(word) {
-  const w = word.trim().toLowerCase();
+  const raw = word.trim();
+  const w = raw.toLowerCase();
+
+  // 1. Kiejtés szerinti kivételek
   if (AN_EXCEPTIONS.some(ex => w.startsWith(ex))) return 'an';
   if (A_EXCEPTIONS.some(ex => w.startsWith(ex))) return 'a';
+
+  // 2. Csupa nagybetűs mozaikszavak (pl. SAP, LED, USB, HTML)
+  if (/^[A-Z]{2,}/.test(raw)) {
+    const firstChar = raw[0];
+    // Az F, H, L, M, N, R, S, X betűk kiejtése magánhangzóval kezdődik (pl. "es-ei-pi")
+    if ("AEFHILMNORSX".includes(firstChar) && !raw.startsWith("U")) return 'an';
+    return 'a';
+  }
+
+  // 3. Általános magánhangzós szabály
   return /^[aeiou]/.test(w) ? 'an' : 'a';
 }
+
 
 function buildArticleQuiz(w) {
   const qBox = document.getElementById('quiz-box');
