@@ -97,7 +97,7 @@ const UI_TEXTS = {
     modeVoice: "🎤 Mündlich (Frei sprechen)",
     modeCard: "👀 Lernkarten",
     modePlural: "🔢 Plural (Nomen)",
-    modeArticle: "🅰️ Artikel (der / die / das)"",
+    modeArticle: "🅰️ Artikel (der / die / das)",
     modeManage: "⚙️ Wörter verwalten (Admin)",
     topicTest: "🔥 Nächster Vokabeltest",
     topicAll: "📚 Alle Wörter",
@@ -144,7 +144,7 @@ function applyUITexts() {
   document.getElementById('btn-show').textContent = t.showAns;
   document.getElementById('btn-next').textContent = t.next;
 
-    const modeSel = document.getElementById('mode');
+  const modeSel = document.getElementById('mode');
   modeSel.options[0].textContent = t.modeQuiz;
   modeSel.options[1].textContent = t.modeQuizVoice;
   modeSel.options[2].textContent = t.modeType;
@@ -154,7 +154,7 @@ function applyUITexts() {
   modeSel.options[6].textContent = t.modeArticle;
   modeSel.options[7].textContent = t.modeManage;
 
-   const dirSel = document.getElementById('dir');
+  const dirSel = document.getElementById('dir');
   dirSel.options[0].textContent = t.dirRandom;
   dirSel.options[1].textContent = t.dirHuToFor;
   dirSel.options[2].textContent = t.dirForToHu;
