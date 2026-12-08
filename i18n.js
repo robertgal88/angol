@@ -36,6 +36,9 @@ const UI_TEXTS = {
     roundEndRetry: "🔁 End of round! Let's review the missed words:",
     roundEndSuccess: "🏆 Congratulations! You mastered all words! Restarting deck.",
     logout: "Logout"
+    modePlural: "🔢 Plural Practice (Nouns)",
+    modeArticle: "🅰️ Article Practice (a / an)",
+
   },
   FR: {
     langCode: "fr-FR",
@@ -139,12 +142,15 @@ function applyUITexts() {
   document.getElementById('btn-next').textContent = t.next;
 
   const modeSel = document.getElementById('mode');
-  modeSel.options[0].textContent = t.modeQuiz;
-  modeSel.options[1].textContent = t.modeQuizVoice;
-  modeSel.options[2].textContent = t.modeType;
-  modeSel.options[3].textContent = t.modeVoice;
-  modeSel.options[4].textContent = t.modeCard;
-  modeSel.options[5].textContent = t.modeManage;
+ modeSel.options[0].textContent = t.modeQuiz;
+modeSel.options[1].textContent = t.modeQuizVoice;
+modeSel.options[2].textContent = t.modeType;
+modeSel.options[3].textContent = t.modeVoice;
+modeSel.options[4].textContent = t.modeCard;
+modeSel.options[5].textContent = t.modePlural || "🔢 Plural Practice";
+modeSel.options[6].textContent = t.modeArticle || "🅰️ Article Practice (a / an)";
+modeSel.options[7].textContent = t.modeManage;
+
 
   const dirSel = document.getElementById('dir');
   dirSel.options[0].textContent = t.dirRandom;
