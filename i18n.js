@@ -144,7 +144,7 @@ function applyUITexts() {
   document.getElementById('btn-show').textContent = t.showAns;
   document.getElementById('btn-next').textContent = t.next;
 
-  const modeSel = document.getElementById('mode');
+    const modeSel = document.getElementById('mode');
   modeSel.options[0].textContent = t.modeQuiz;
   modeSel.options[1].textContent = t.modeQuizVoice;
   modeSel.options[2].textContent = t.modeType;
@@ -153,6 +153,15 @@ function applyUITexts() {
   modeSel.options[5].textContent = t.modePlural;
   modeSel.options[6].textContent = t.modeArticle;
   modeSel.options[7].textContent = t.modeManage;
+
+  // Csak angol nyelvnél (EN) jelenítjük meg az angol nyelvtani gyakorlókat
+  const isEnglish = t.langCode === "en-US";
+  modeSel.options[5].classList.toggle('hidden', !isEnglish);
+  modeSel.options[6].classList.toggle('hidden', !isEnglish);
+  if (!isEnglish && (modeSel.value === 'plural' || modeSel.value === 'article')) {
+    modeSel.value = 'quiz';
+  }
+
 
   const dirSel = document.getElementById('dir');
   dirSel.options[0].textContent = t.dirRandom;
