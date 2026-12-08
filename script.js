@@ -1,4 +1,4 @@
-const APP_VERSION = "v4.2";
+const APP_VERSION = "v5.0";
 const EXEC_ID = "AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ"
 const API_URL = "https://script.google.com/macros/s/AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ/exec";
 
@@ -118,10 +118,15 @@ function sayEx(rate = 0.85) { if (CUR_EX_FOR) speak(CUR_EX_FOR.split('\n').map(l
 
 function filterWords() {
   const v = document.getElementById('topic').value;
+  const mode = document.getElementById('mode').value;
   POOL = v === 'all' ? [...ALL] : (v === 'test' ? ALL.filter(w => w.test) : ALL.filter(w => w.topic === v));
+  if (mode === 'plural' || mode === 'article') {
+    POOL = POOL.filter(w => isNounItem(w));
+  }
   LIST = [...POOL].sort(() => Math.random() - 0.5);
   FAILED = []; IS_RETRY = false; IDX = 0; render();
 }
+
 
 function getMatches(w, forFirst) {
   const sKey = forFirst ? 'foreign' : 'hu', prompt = w[sKey].trim().toLowerCase();
@@ -201,6 +206,28 @@ function render() {
   else { audioBar.classList.add('hidden'); exBox.classList.add('hidden'); }
   document.getElementById('badge').textContent = (IS_RETRY ? `${t.retryBadge} • ` : "") + w.topic;
   document.getElementById('count').textContent = `${IDX + 1} / ${LIST.length}` + (FAILED.length ? ` (${t.toReview}: ${FAILED.length})` : "");
+  if (mode === 'plural') {
+  FOR_FIRST = true;
+  const pluralAns = getPluralForm(w.foreign);
+  f.textContent = `${w.foreign} (${w.hu}) ➔ ?`;
+  VALID = [pluralAns];
+  b.textContent = pluralAns;
+  CUR_FOR = pluralAns;
+  audioBar.classList.remove('hidden');
+  exBox.classList.add('hidden');
+  typeBox.classList.remove('hidden');
+  setTimeout(() => inp.focus(), 100);
+  return;
+}
+if (mode === 'article') {
+  FOR_FIRST = true;
+  f.textContent = `___ ${w.foreign} (${w.hu})`;
+  audioBar.classList.add('hidden');
+  exBox.classList.add('hidden');
+  buildArticleQuiz(w);
+  return;
+}
+
   if (mode === 'type') { typeBox.classList.remove('hidden'); setTimeout(() => inp.focus(), 100); }
   else if (mode === 'quiz') { quizBox.classList.remove('hidden'); buildQuiz(w, false); }
   else if (mode === 'quiz-voice') { quizBox.classList.remove('hidden'); voiceBox.classList.remove('hidden'); buildQuiz(w, true); }
