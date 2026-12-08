@@ -1,4 +1,4 @@
-const APP_VERSION = "v5.2";
+const APP_VERSION = "v6.0";
 const EXEC_ID = "AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ"
 const API_URL = "https://script.google.com/macros/s/AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ/exec";
 
@@ -120,13 +120,11 @@ function filterWords() {
   const v = document.getElementById('topic').value;
   const mode = document.getElementById('mode').value;
   POOL = v === 'all' ? [...ALL] : (v === 'test' ? ALL.filter(w => w.test) : ALL.filter(w => w.topic === v));
-  if (mode === 'plural' || mode === 'article') {
-    POOL = POOL.filter(w => isNounItem(w));
-  }
+  if (mode === 'plural') POOL = POOL.filter(w => w.plural && w.plural.length > 0);
+  if (mode === 'article') POOL = POOL.filter(w => w.article && w.article.length > 0);
   LIST = [...POOL].sort(() => Math.random() - 0.5);
   FAILED = []; IS_RETRY = false; IDX = 0; render();
 }
-
 
 function getMatches(w, forFirst) {
   const sKey = forFirst ? 'foreign' : 'hu', prompt = w[sKey].trim().toLowerCase();
@@ -208,17 +206,18 @@ function render() {
   document.getElementById('count').textContent = `${IDX + 1} / ${LIST.length}` + (FAILED.length ? ` (${t.toReview}: ${FAILED.length})` : "");
   if (mode === 'plural') {
   FOR_FIRST = true;
-  const pluralAns = getPluralForm(w.foreign);
+  const pluralAns = w.plural;
   f.textContent = `${w.foreign} (${w.hu}) ➔ ?`;
-  VALID = [pluralAns];
-  b.textContent = pluralAns;
-  CUR_FOR = pluralAns;
+  VALID = pluralAns.split(/[,/]/).map(s => s.trim()).filter(Boolean);
+  b.textContent = VALID.join(" / ");
+  CUR_FOR = VALID[0];
   audioBar.classList.remove('hidden');
   exBox.classList.add('hidden');
   typeBox.classList.remove('hidden');
   setTimeout(() => inp.focus(), 100);
   return;
 }
+
 if (mode === 'article') {
   FOR_FIRST = true;
   f.textContent = `___ ${w.foreign} (${w.hu})`;
