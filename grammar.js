@@ -34,6 +34,9 @@ function isNounItem(w) {
 
   if (UNCOUNTABLE_WORDS.includes(word) || ALWAYS_PLURAL.includes(word)) return false;
 
+  // Az "-ics" végződésű sportok és tantárgyak (pl. athletics, gymnastics, physics) megszámlálhatatlanok
+  if (word.endsWith('ics') || word === 'maths') return false;
+
   const countableIng = ['ring', 'king', 'wing', 'thing', 'spring', 'string', 'swing', 'pudding', 'earring'];
   if (word.endsWith('ing') && !countableIng.includes(word)) return false;
 
