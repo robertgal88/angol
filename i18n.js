@@ -16,6 +16,8 @@ const UI_TEXTS = {
     modeType: "✍️ Typing Practice",
     modeVoice: "🎤 Voice Practice (Recall)",
     modeCard: "👀 Flashcards",
+    modePlural: "🔢 Plural Practice (Nouns)",
+    modeArticle: "🅰️ Article Practice (a / an)",
     modeManage: "⚙️ Manage Words (Admin)",
     topicTest: "🔥 Next Vocabulary Test",
     topicAll: "📚 All Words",
@@ -36,9 +38,6 @@ const UI_TEXTS = {
     roundEndRetry: "🔁 End of round! Let's review the missed words:",
     roundEndSuccess: "🏆 Congratulations! You mastered all words! Restarting deck.",
     logout: "Logout"
-    modePlural: "🔢 Plural Practice (Nouns)",
-    modeArticle: "🅰️ Article Practice (a / an)",
-
   },
   FR: {
     langCode: "fr-FR",
@@ -57,6 +56,8 @@ const UI_TEXTS = {
     modeType: "✍️ Écriture",
     modeVoice: "🎤 Pratique orale",
     modeCard: "👀 Cartes mémoire",
+    modePlural: "🔢 Pluriel (Noms)",
+    modeArticle: "🅰️ Articles (a / an)",
     modeManage: "⚙️ Gérer les mots (Admin)",
     topicTest: "🔥 Prochain contrôle",
     topicAll: "📚 Tous les mots",
@@ -95,6 +96,8 @@ const UI_TEXTS = {
     modeType: "✍️ Schreiben",
     modeVoice: "🎤 Mündlich (Frei sprechen)",
     modeCard: "👀 Lernkarten",
+    modePlural: "🔢 Plural (Nomen)",
+    modeArticle: "🅰️ Artikel (a / an)",
     modeManage: "⚙️ Wörter verwalten (Admin)",
     topicTest: "🔥 Nächster Vokabeltest",
     topicAll: "📚 Alle Wörter",
@@ -142,15 +145,14 @@ function applyUITexts() {
   document.getElementById('btn-next').textContent = t.next;
 
   const modeSel = document.getElementById('mode');
- modeSel.options[0].textContent = t.modeQuiz;
-modeSel.options[1].textContent = t.modeQuizVoice;
-modeSel.options[2].textContent = t.modeType;
-modeSel.options[3].textContent = t.modeVoice;
-modeSel.options[4].textContent = t.modeCard;
-modeSel.options[5].textContent = t.modePlural || "🔢 Plural Practice";
-modeSel.options[6].textContent = t.modeArticle || "🅰️ Article Practice (a / an)";
-modeSel.options[7].textContent = t.modeManage;
-
+  modeSel.options[0].textContent = t.modeQuiz;
+  modeSel.options[1].textContent = t.modeQuizVoice;
+  modeSel.options[2].textContent = t.modeType;
+  modeSel.options[3].textContent = t.modeVoice;
+  modeSel.options[4].textContent = t.modeCard;
+  modeSel.options[5].textContent = t.modePlural;
+  modeSel.options[6].textContent = t.modeArticle;
+  modeSel.options[7].textContent = t.modeManage;
 
   const dirSel = document.getElementById('dir');
   dirSel.options[0].textContent = t.dirRandom;
