@@ -1,4 +1,4 @@
-const UI_TEXTS = {
+  const UI_TEXTS = {
   EN: {
     langCode: "en-US",
     title: "🇬🇧 English Practice",
@@ -37,6 +37,12 @@ const UI_TEXTS = {
     noExample: "No example sentence.",
     roundEndRetry: "🔁 End of round! Let's review the missed words:",
     roundEndSuccess: "🏆 Congratulations! You mastered all words! Restarting deck.",
+    modeRecall: "📝 Free Recall (List words)",
+    recallPrompt: "Write {n} words in English from this topic!",
+    recallTargetLabel: "Words to find:",
+    recallAlreadyFound: "⚠️ You already wrote this word!",
+    recallNotInTopic: "❌ Not found in this topic!",
+    recallSuccess: "🏆 Awesome! You recalled all {n} words!",
     logout: "Logout"
   },
   FR: {
@@ -77,6 +83,12 @@ const UI_TEXTS = {
     noExample: "Pas de phrase d'exemple.",
     roundEndRetry: "🔁 Fin du tour ! Révisons les mots manqués :",
     roundEndSuccess: "🏆 Félicitations ! Tu maîtrises tous les mots !",
+    modeRecall: "📝 Rappel libre (Lister des mots)",
+    recallPrompt: "Écris {n} mots en français sur ce thème !",
+    recallTargetLabel: "Mots à trouver :",
+    recallAlreadyFound: "⚠️ Tu as déjà écrit ce mot !",
+    recallNotInTopic: "❌ Ce mot n'est pas dans ce thème !",
+    recallSuccess: "🏆 Bravo ! Tu as trouvé les {n} mots !",
     logout: "Déconnexion"
   },
   DE: {
@@ -117,6 +129,12 @@ const UI_TEXTS = {
     noExample: "Kein Beispielsatz.",
     roundEndRetry: "🔁 Rundenende! Wiederholen wir die falschen Wörter:",
     roundEndSuccess: "🏆 Glückwunsch! Du beherrschst alle Wörter!",
+    modeRecall: "📝 Freies Abrufen (Wörter aufzählen)",
+    recallPrompt: "Schreibe {n} Wörter auf Deutsch zu diesem Thema!",
+    recallTargetLabel: "Zu findende Wörter:",
+    recallAlreadyFound: "⚠️ Dieses Wort hast du schon geschrieben!",
+    recallNotInTopic: "❌ Nicht in diesem Thema gefunden!",
+    recallSuccess: "🏆 Super! Du hast alle {n} Wörter gefunden!",
     logout: "Abmelden"
   }
 };
@@ -158,4 +176,8 @@ function applyUITexts() {
   dirSel.options[0].textContent = t.dirRandom;
   dirSel.options[1].textContent = t.dirHuToFor;
   dirSel.options[2].textContent = t.dirForToHu;
+
+  const recallOpt = modeSel.querySelector('option[value="recall"]');
+  if (recallOpt) recallOpt.textContent = t.modeRecall;
+
 }
