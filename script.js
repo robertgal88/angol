@@ -1,9 +1,11 @@
-const APP_VERSION = "v6.2";
-const EXEC_ID = "AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ"
+const APP_VERSION = "v6.3";
+const EXEC_ID = "AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ";
 const API_URL = "https://script.google.com/macros/s/AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ/exec";
 
 let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
 let CUR_FOR = "", CUR_EX_FOR = "", CUR_EX_FULL = "", FOR_FIRST = true, IS_SOLVED = false, IS_RETRY = false, JUST_CHECKED = false;
+let RECALL_TARGET = 5;
+let RECALL_FOUND = [];
 
 window.onload = () => {
   const verEl = document.getElementById('app-version');
@@ -108,6 +110,7 @@ async function toggleTest(w, btn) {
   } catch (e) { btn.textContent = "Error!"; }
   btn.disabled = false;
 }
+
 function speak(txt, rate) {
   if (!txt || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
@@ -176,11 +179,15 @@ function checkQuiz(btn, chosen) {
   }
   finishCard();
 }
-
 function applySpecificRow(chosen) {
   const cleanChosen = normalize(chosen), matches = getMatches(LIST[IDX], FOR_FIRST), tKey = FOR_FIRST ? 'hu' : 'foreign';
   const row = matches.find(r => r[tKey].split(/[,/]/).some(s => normalize(s) === cleanChosen));
   if (row) { CUR_FOR = row.foreign; formatExamples([row]); }
+}
+
+function changeRecallTarget(val) {
+  RECALL_TARGET = parseInt(val, 10) || 5;
+  render();
 }
 
 function render() {
@@ -193,6 +200,35 @@ function render() {
   fb.textContent = ""; fb.className = "msg"; inp.value = ""; inp.disabled = false; document.getElementById('btn-check').disabled = false;
   TRIES = 0; IS_SOLVED = false;
   if (!LIST.length) { f.textContent = t.noWords; audioBar.classList.add('hidden'); exBox.classList.add('hidden'); document.getElementById('badge').textContent = "-"; document.getElementById('count').textContent = "0 / 0"; return; }
+
+  if (mode === 'recall') {
+    FOR_FIRST = true;
+    RECALL_FOUND = [];
+    const maxAvailable = POOL.length;
+    const effectiveTarget = Math.min(RECALL_TARGET, maxAvailable);
+
+    audioBar.classList.add('hidden');
+    exBox.classList.add('hidden');
+    typeBox.classList.remove('hidden');
+    document.getElementById('btn-show').classList.remove('hidden');
+
+    f.innerHTML = `
+      <div class="recall-controls">
+        <span>${t.recallTargetLabel}</span>
+        <select id="recall-count-sel" onchange="changeRecallTarget(this.value)">
+          ${[3, 4, 5, 8, 10].map(n => `<option value="${n}" ${n === RECALL_TARGET ? 'selected' : ''}>${n}</option>`).join('')}
+        </select>
+      </div>
+      <div style="font-size:1.25rem;">${t.recallPrompt.replace('{n}', effectiveTarget)}</div>
+      <div id="recall-chips" class="recall-chips"></div>
+    `;
+
+    document.getElementById('badge').textContent = document.getElementById('topic').options[document.getElementById('topic').selectedIndex].text;
+    document.getElementById('count').textContent = `0 / ${effectiveTarget} (Pool: ${maxAvailable})`;
+    setTimeout(() => inp.focus(), 100);
+    return;
+  }
+
   const w = LIST[IDX], d = document.getElementById('dir').value;
   FOR_FIRST = d === 'en-hu' || (d === 'random' && Math.random() < 0.5);
   f.textContent = FOR_FIRST ? w.foreign : w.hu;
@@ -204,28 +240,29 @@ function render() {
   else { audioBar.classList.add('hidden'); exBox.classList.add('hidden'); }
   document.getElementById('badge').textContent = (IS_RETRY ? `${t.retryBadge} • ` : "") + w.topic;
   document.getElementById('count').textContent = `${IDX + 1} / ${LIST.length}` + (FAILED.length ? ` (${t.toReview}: ${FAILED.length})` : "");
-  if (mode === 'plural') {
-  FOR_FIRST = true;
-  const pluralAns = w.plural;
-  f.textContent = `${w.foreign} (${w.hu}) ➔ ?`;
-  VALID = pluralAns.split(/[,/]/).map(s => s.trim()).filter(Boolean);
-  b.textContent = VALID.join(" / ");
-  CUR_FOR = VALID[0];
-  audioBar.classList.remove('hidden');
-  exBox.classList.add('hidden');
-  typeBox.classList.remove('hidden');
-  setTimeout(() => inp.focus(), 100);
-  return;
-}
 
-if (mode === 'article') {
-  FOR_FIRST = true;
-  f.textContent = `___ ${w.foreign} (${w.hu})`;
-  audioBar.classList.add('hidden');
-  exBox.classList.add('hidden');
-  buildArticleQuiz(w);
-  return;
-}
+  if (mode === 'plural') {
+    FOR_FIRST = true;
+    const pluralAns = w.plural;
+    f.textContent = `${w.foreign} (${w.hu}) ➔ ?`;
+    VALID = pluralAns.split(/[,/]/).map(s => s.trim()).filter(Boolean);
+    b.textContent = VALID.join(" / ");
+    CUR_FOR = VALID[0];
+    audioBar.classList.remove('hidden');
+    exBox.classList.add('hidden');
+    typeBox.classList.remove('hidden');
+    setTimeout(() => inp.focus(), 100);
+    return;
+  }
+
+  if (mode === 'article') {
+    FOR_FIRST = true;
+    f.textContent = `___ ${w.foreign} (${w.hu})`;
+    audioBar.classList.add('hidden');
+    exBox.classList.add('hidden');
+    buildArticleQuiz(w);
+    return;
+  }
 
   if (mode === 'type') { typeBox.classList.remove('hidden'); setTimeout(() => inp.focus(), 100); }
   else if (mode === 'quiz') { quizBox.classList.remove('hidden'); buildQuiz(w, false); }
@@ -238,6 +275,54 @@ function checkAns() {
   const t = getUI(), inp = document.getElementById('ans-input'), fb = document.getElementById('feedback');
   const rawUser = inp.value.trim(), cleanUser = normalize(rawUser);
   if (!cleanUser) return;
+
+  if (document.getElementById('mode').value === 'recall') {
+    const effectiveTarget = Math.min(RECALL_TARGET, POOL.length);
+    const already = RECALL_FOUND.some(item => normalize(item.foreign) === cleanUser);
+    if (already) {
+      fb.textContent = t.recallAlreadyFound;
+      fb.className = "msg err";
+      inp.select();
+      return;
+    }
+
+    const foundWord = POOL.find(w =>
+      w.foreign.split(/[,/]/).some(part => normalize(part) === cleanUser) ||
+      normalize(w.foreign) === cleanUser
+    );
+
+    if (foundWord) {
+      RECALL_FOUND.push(foundWord);
+      CUR_FOR = foundWord.foreign;
+      sayWord(1.0);
+
+      const chips = document.getElementById('recall-chips');
+      const chip = document.createElement('span');
+      chip.className = 'r-chip';
+      chip.textContent = `✅ ${foundWord.foreign} (${foundWord.hu})`;
+      chips.appendChild(chip);
+
+      document.getElementById('count').textContent = `${RECALL_FOUND.length} / ${effectiveTarget} (Pool: ${POOL.length})`;
+      inp.value = "";
+
+      if (RECALL_FOUND.length >= effectiveTarget) {
+        fb.textContent = t.recallSuccess.replace('{n}', effectiveTarget);
+        fb.className = "msg ok";
+        document.getElementById('btn-show').classList.add('hidden');
+        finishCard();
+      } else {
+        fb.textContent = `${t.correctMsg} (${RECALL_FOUND.length}/${effectiveTarget})`;
+        fb.className = "msg ok";
+        inp.focus();
+      }
+    } else {
+      fb.textContent = t.recallNotInTopic;
+      fb.className = "msg err";
+      inp.select();
+    }
+    return;
+  }
+
   const matched = VALID.find(a => normalize(a) === cleanUser || a.toLowerCase() === rawUser.toLowerCase());
   if (matched) {
     applySpecificRow(matched);
@@ -262,6 +347,19 @@ function finishCard() {
 }
 
 function reveal() {
+  if (document.getElementById('mode').value === 'recall') {
+    const chips = document.getElementById('recall-chips');
+    const missing = POOL.filter(w => !RECALL_FOUND.includes(w)).sort(() => Math.random() - 0.5).slice(0, 5);
+    missing.forEach(m => {
+      const chip = document.createElement('span');
+      chip.className = 'r-chip missed';
+      chip.textContent = `💡 ${m.foreign} (${m.hu})`;
+      chips.appendChild(chip);
+    });
+    finishCard();
+    return;
+  }
+
   IS_SOLVED = true; updateExampleDisplay();
   document.getElementById('back').classList.remove('hidden'); document.getElementById('btn-show').classList.add('hidden');
   document.getElementById('btn-next').classList.remove('hidden'); document.getElementById('audio-bar').classList.remove('hidden');
@@ -269,6 +367,11 @@ function reveal() {
 }
 
 function next() {
+  if (document.getElementById('mode').value === 'recall') {
+    render();
+    return;
+  }
+
   const t = getUI(); IDX++;
   if (IDX >= LIST.length) {
     if (FAILED.length > 0) { alert(`${t.roundEndRetry} (${FAILED.length})`); LIST = [...FAILED].sort(() => Math.random() - 0.5); FAILED = []; IS_RETRY = true; IDX = 0; render(); }
@@ -284,4 +387,3 @@ document.addEventListener('keydown', (e) => {
     else if (showBtn && !showBtn.classList.contains('hidden')) { e.preventDefault(); reveal(); }
   }
 });
-
