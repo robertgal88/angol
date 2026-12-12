@@ -22,7 +22,8 @@ function startListening() {
 
   const recognition = new SpeechRec();
   ACTIVE_REC = recognition;
-  recognition.lang = FOR_FIRST ? 'hu-HU' : t.langCode;
+  const meaningLang = CURRENT_LANG.split(',')[0].trim().toUpperCase().endsWith('_EN') ? 'en-US' : 'hu-HU';
+  recognition.lang = (FOR_FIRST && mode !== 'learn') ? meaningLang : t.langCode;
   recognition.continuous = false;
   recognition.interimResults = true;
   recognition.maxAlternatives = 5;
