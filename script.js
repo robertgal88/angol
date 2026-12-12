@@ -1,4 +1,4 @@
-const APP_VERSION = "v6.3";
+const APP_VERSION = "v6.3.1";
 const EXEC_ID = "AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ";
 const API_URL = "https://script.google.com/macros/s/AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ/exec";
 
@@ -179,6 +179,7 @@ function checkQuiz(btn, chosen) {
   }
   finishCard();
 }
+
 function applySpecificRow(chosen) {
   const cleanChosen = normalize(chosen), matches = getMatches(LIST[IDX], FOR_FIRST), tKey = FOR_FIRST ? 'hu' : 'foreign';
   const row = matches.find(r => r[tKey].split(/[,/]/).some(s => normalize(s) === cleanChosen));
@@ -204,6 +205,9 @@ function render() {
   if (mode === 'recall') {
     FOR_FIRST = true;
     RECALL_FOUND = [];
+    CUR_FOR = "";
+    CUR_EX_FOR = "";
+    CUR_EX_FULL = "";
     const maxAvailable = POOL.length;
     const effectiveTarget = Math.min(RECALL_TARGET, maxAvailable);
 
@@ -277,48 +281,73 @@ function checkAns() {
   if (!cleanUser) return;
 
   if (document.getElementById('mode').value === 'recall') {
+    JUST_CHECKED = true;
+    setTimeout(() => { JUST_CHECKED = false; }, 150);
+
     const effectiveTarget = Math.min(RECALL_TARGET, POOL.length);
-    const already = RECALL_FOUND.some(item => normalize(item.foreign) === cleanUser);
-    if (already) {
-      fb.textContent = t.recallAlreadyFound;
-      fb.className = "msg err";
-      inp.select();
-      return;
+    const entries = rawUser.split(/[,;\n]+/).map(s => normalize(s)).filter(Boolean);
+    if (!entries.length) return;
+
+    const chips = document.getElementById('recall-chips');
+    let newlyAdded = [];
+    let notFound = [];
+    let duplicates = [];
+
+    entries.forEach(cleanItem => {
+      if (RECALL_FOUND.length >= effectiveTarget) return;
+
+      const already = RECALL_FOUND.some(item => normalize(item.foreign) === cleanItem);
+      if (already) {
+        duplicates.push(cleanItem);
+        return;
+      }
+
+      const foundWord = POOL.find(w =>
+        w.foreign.split(/[,/]/).some(part => normalize(part) === cleanItem) ||
+        normalize(w.foreign) === cleanItem
+      );
+
+      if (foundWord) {
+        RECALL_FOUND.push(foundWord);
+        newlyAdded.push(foundWord);
+
+        const chip = document.createElement('span');
+        chip.className = 'r-chip';
+        chip.textContent = `✅ ${foundWord.foreign} (${foundWord.hu})`;
+        chips.appendChild(chip);
+      } else {
+        notFound.push(cleanItem);
+      }
+    });
+
+    document.getElementById('count').textContent = `${RECALL_FOUND.length} / ${effectiveTarget} (Pool: ${POOL.length})`;
+
+    if (newlyAdded.length > 0) {
+      CUR_FOR = newlyAdded.map(w => w.foreign).join(", ");
+      sayWord(1.0);
     }
 
-    const foundWord = POOL.find(w =>
-      w.foreign.split(/[,/]/).some(part => normalize(part) === cleanUser) ||
-      normalize(w.foreign) === cleanUser
-    );
-
-    if (foundWord) {
-      RECALL_FOUND.push(foundWord);
-      CUR_FOR = foundWord.foreign;
-      sayWord(1.0);
-
-      const chips = document.getElementById('recall-chips');
-      const chip = document.createElement('span');
-      chip.className = 'r-chip';
-      chip.textContent = `✅ ${foundWord.foreign} (${foundWord.hu})`;
-      chips.appendChild(chip);
-
-      document.getElementById('count').textContent = `${RECALL_FOUND.length} / ${effectiveTarget} (Pool: ${POOL.length})`;
+    if (RECALL_FOUND.length >= effectiveTarget) {
       inp.value = "";
-
-      if (RECALL_FOUND.length >= effectiveTarget) {
-        fb.textContent = t.recallSuccess.replace('{n}', effectiveTarget);
-        fb.className = "msg ok";
-        document.getElementById('btn-show').classList.add('hidden');
-        finishCard();
-      } else {
-        fb.textContent = `${t.correctMsg} (${RECALL_FOUND.length}/${effectiveTarget})`;
-        fb.className = "msg ok";
-        inp.focus();
-      }
-    } else {
-      fb.textContent = t.recallNotInTopic;
+      fb.textContent = t.recallSuccess.replace('{n}', effectiveTarget);
+      fb.className = "msg ok";
+      document.getElementById('btn-show').classList.add('hidden');
+      finishCard();
+    } else if (notFound.length > 0) {
+      inp.value = notFound.join(", ");
+      fb.textContent = `${t.recallNotInTopic} (${notFound.join(", ")})`;
       fb.className = "msg err";
       inp.select();
+    } else if (duplicates.length > 0 && newlyAdded.length === 0) {
+      inp.value = "";
+      fb.textContent = t.recallAlreadyFound;
+      fb.className = "msg err";
+      inp.focus();
+    } else {
+      inp.value = "";
+      fb.textContent = `${t.correctMsg} (${RECALL_FOUND.length}/${effectiveTarget})`;
+      fb.className = "msg ok";
+      inp.focus();
     }
     return;
   }
@@ -356,6 +385,7 @@ function reveal() {
       chip.textContent = `💡 ${m.foreign} (${m.hu})`;
       chips.appendChild(chip);
     });
+    document.getElementById('btn-show').classList.add('hidden');
     finishCard();
     return;
   }
@@ -382,6 +412,7 @@ function next() {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     if (JUST_CHECKED) { JUST_CHECKED = false; return; }
+    if (document.activeElement && document.activeElement.id === 'ans-input') return;
     const nextBtn = document.getElementById('btn-next'), showBtn = document.getElementById('btn-show');
     if (nextBtn && !nextBtn.classList.contains('hidden')) { e.preventDefault(); next(); }
     else if (showBtn && !showBtn.classList.contains('hidden')) { e.preventDefault(); reveal(); }
