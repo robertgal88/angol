@@ -1,4 +1,4 @@
-const APP_VERSION = "v6.3.1";
+const APP_VERSION = "v6.4";
 const EXEC_ID = "AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ";
 const API_URL = "https://script.google.com/macros/s/AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ/exec";
 
@@ -6,6 +6,8 @@ let ALL = [], POOL = [], LIST = [], FAILED = [], IDX = 0, VALID = [], TRIES = 0;
 let CUR_FOR = "", CUR_EX_FOR = "", CUR_EX_FULL = "", FOR_FIRST = true, IS_SOLVED = false, IS_RETRY = false, JUST_CHECKED = false;
 let RECALL_TARGET = 5;
 let RECALL_FOUND = [];
+let AVAILABLE_VOICES = [];
+let SELECTED_VOICE_URI = localStorage.getItem('lang_trainer_voice') || "";
 
 window.onload = () => {
   const verEl = document.getElementById('app-version');
@@ -111,13 +113,85 @@ async function toggleTest(w, btn) {
   btn.disabled = false;
 }
 
+function getVoiceScore(voice) {
+  const name = voice.name.toLowerCase();
+  let score = 0;
+  if (name.includes('natural')) score += 100;
+  if (name.includes('online')) score += 80;
+  if (name.includes('google')) score += 70;
+  if (name.includes('premium') || name.includes('enhanced')) score += 60;
+  if (!voice.localService) score += 20;
+  return score;
+}
+
+function populateVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const targetPrefix = getUI().langCode.split('-')[0].toLowerCase();
+  const allVoices = window.speechSynthesis.getVoices();
+  if (!allVoices.length) return;
+
+  AVAILABLE_VOICES = allVoices
+    .filter(v => v.lang.toLowerCase().startsWith(targetPrefix))
+    .sort((a, b) => getVoiceScore(b) - getVoiceScore(a));
+
+  const sel = document.getElementById('voice-select');
+  if (!sel) return;
+
+  sel.innerHTML = `<option value="">✨ Auto (Best Voice)</option>`;
+  AVAILABLE_VOICES.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.voiceURI;
+    const isHighQuality = getVoiceScore(v) >= 60 ? "🌟 " : "";
+    opt.textContent = `🗣️ ${isHighQuality}${v.name} (${v.lang})`;
+    sel.appendChild(opt);
+  });
+
+  if (SELECTED_VOICE_URI && AVAILABLE_VOICES.some(v => v.voiceURI === SELECTED_VOICE_URI)) {
+    sel.value = SELECTED_VOICE_URI;
+  } else {
+    sel.value = "";
+  }
+}
+
+function saveSelectedVoice() {
+  const sel = document.getElementById('voice-select');
+  if (!sel) return;
+  SELECTED_VOICE_URI = sel.value;
+  localStorage.setItem('lang_trainer_voice', SELECTED_VOICE_URI);
+  if (CUR_FOR) sayWord(1.0);
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = populateVoices;
+}
+
 function speak(txt, rate) {
   if (!txt || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt); u.lang = getUI().langCode; u.rate = rate; window.speechSynthesis.speak(u);
+  if (!AVAILABLE_VOICES.length) populateVoices();
+
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = getUI().langCode;
+  u.rate = rate;
+
+  let chosenVoice = null;
+  if (SELECTED_VOICE_URI) {
+    chosenVoice = AVAILABLE_VOICES.find(v => v.voiceURI === SELECTED_VOICE_URI);
+  }
+  if (!chosenVoice && AVAILABLE_VOICES.length > 0) {
+    chosenVoice = AVAILABLE_VOICES[0];
+  }
+  if (chosenVoice) {
+    u.voice = chosenVoice;
+    u.lang = chosenVoice.lang;
+  }
+
+  window.speechSynthesis.speak(u);
 }
+
 function sayWord(r) { if (CUR_FOR) speak(CUR_FOR, r === 0.6 ? 0.45 : r); }
 function sayEx(rate = 0.85) { if (CUR_EX_FOR) speak(CUR_EX_FOR.split('\n').map(l => l.trim()).filter(Boolean).join('. '), rate); }
+
 
 function filterWords() {
   const v = document.getElementById('topic').value;
