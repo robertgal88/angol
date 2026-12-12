@@ -179,5 +179,6 @@ function applyUITexts() {
 
   const recallOpt = modeSel.querySelector('option[value="recall"]');
   if (recallOpt) recallOpt.textContent = t.modeRecall;
+  if (typeof populateVoices === 'function') populateVoices();
 
 }
