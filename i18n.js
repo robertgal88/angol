@@ -139,18 +139,37 @@
   }
 };
 
-function getUI() {
+function getSheetMeta() {
   const firstSheet = CURRENT_LANG.split(',')[0].trim();
-  const parts = firstSheet.replace('Words_', '').split('_');
-  const code = (parts[0] || 'EN').toUpperCase();
-  return UI_TEXTS[code] || UI_TEXTS.EN;
+  const parts = firstSheet.replace('Words_', '').split('_').filter(Boolean);
+  const supported = ['EN', 'FR', 'DE'];
+
+  let targetLang = 'EN';
+  const langIdx = parts.findIndex(p => supported.includes(p.toUpperCase()));
+  if (langIdx !== -1) {
+    targetLang = parts[langIdx].toUpperCase();
+  }
+
+  const lastPart = (parts[parts.length - 1] || '').toUpperCase();
+  const isEnMeaning = parts.length > 1 && lastPart === 'EN' && langIdx !== parts.length - 1;
+  const meaningLang = isEnMeaning ? 'en-US' : 'hu-HU';
+
+  const nameParts = parts.filter((p, idx) => idx !== langIdx && !(isEnMeaning && idx === parts.length - 1));
+  const label = nameParts.join(' ');
+
+  return { targetLang, meaningLang, isEnMeaning, label };
+}
+
+function getUI() {
+  const meta = getSheetMeta();
+  return UI_TEXTS[meta.targetLang] || UI_TEXTS.EN;
 }
 
 function applyUITexts() {
   const t = getUI();
+  const meta = getSheetMeta();
   const isCombined = CURRENT_LANG.includes(',');
-  const parts = CURRENT_LANG.split(',')[0].trim().replace('Words_', '').split('_');
-  const subLabel = !isCombined && parts.length > 1 ? ` (${parts.slice(1).join(' ')})` : '';
+  const subLabel = !isCombined && meta.label ? ` (${meta.label})` : '';
   document.getElementById('app-title').textContent = t.title + subLabel;
 
   document.getElementById('btn-logout').textContent = t.logout;
@@ -163,24 +182,26 @@ function applyUITexts() {
   document.getElementById('btn-next').textContent = t.next;
 
   const modeSel = document.getElementById('mode');
-  modeSel.options[0].textContent = t.modeQuiz;
-  modeSel.options[1].textContent = t.modeQuizVoice;
-  modeSel.options[2].textContent = t.modeType;
-  modeSel.options[3].textContent = t.modeVoice;
-  modeSel.options[4].textContent = t.modeCard;
-  modeSel.options[5].textContent = t.modePlural;
-  modeSel.options[6].textContent = t.modeArticle;
-  modeSel.options[7].textContent = t.modeManage;
+  const modeMap = {
+    'learn': t.modeLearn,
+    'quiz': t.modeQuiz,
+    'quiz-voice': t.modeQuizVoice,
+    'type': t.modeType,
+    'recall': t.modeRecall,
+    'voice': t.modeVoice,
+    'card': t.modeCard,
+    'plural': t.modePlural,
+    'article': t.modeArticle,
+    'manage': t.modeManage
+  };
+  [...modeSel.options].forEach(opt => {
+    if (modeMap[opt.value]) opt.textContent = modeMap[opt.value];
+  });
 
-  const isEnMeaning = CURRENT_LANG.split(',')[0].trim().toUpperCase().endsWith('_EN');
   const dirSel = document.getElementById('dir');
-  dirSel.options[0].textContent = isEnMeaning ? t.dirRandom.replace('HU', 'EN') : t.dirRandom;
-  dirSel.options[1].textContent = isEnMeaning ? t.dirHuToFor.replace('🇭🇺 Hongrois', '🇬🇧 Anglais').replace('🇭🇺 Hungarian', '🇬🇧 English') : t.dirHuToFor;
-  dirSel.options[2].textContent = isEnMeaning ? t.dirForToHu.replace('🇭🇺 Hongrois', '🇬🇧 Anglais').replace('🇭🇺 Hungarian', '🇬🇧 English') : t.dirForToHu;
+  dirSel.options[0].textContent = meta.isEnMeaning ? t.dirRandom.replace('HU', 'EN') : t.dirRandom;
+  dirSel.options[1].textContent = meta.isEnMeaning ? t.dirHuToFor.replace('🇭🇺 Hongrois', '🇬🇧 Anglais').replace('🇭🇺 Hungarian', '🇬🇧 English') : t.dirHuToFor;
+  dirSel.options[2].textContent = meta.isEnMeaning ? t.dirForToHu.replace('🇭🇺 Hongrois', '🇬🇧 Anglais').replace('🇭🇺 Hungarian', '🇬🇧 English') : t.dirForToHu;
 
-
-  const recallOpt = modeSel.querySelector('option[value="recall"]');
-  if (recallOpt) recallOpt.textContent = t.modeRecall;
   if (typeof populateVoices === 'function') populateVoices();
-
 }
