@@ -22,7 +22,7 @@ function startListening() {
 
   const recognition = new SpeechRec();
   ACTIVE_REC = recognition;
-  const meaningLang = CURRENT_LANG.split(',')[0].trim().toUpperCase().endsWith('_EN') ? 'en-US' : 'hu-HU';
+  const meaningLang = typeof getSheetMeta === 'function' ? getSheetMeta().meaningLang : 'hu-HU';
   recognition.lang = (FOR_FIRST && mode !== 'learn') ? meaningLang : t.langCode;
   recognition.continuous = false;
   recognition.interimResults = true;
