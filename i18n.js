@@ -43,6 +43,14 @@
     recallAlreadyFound: "⚠️ You already wrote this word!",
     recallNotInTopic: "❌ Not found in this topic!",
     recallSuccess: "🏆 Awesome! You recalled all {n} words!",
+    modeLearn: "🎓 Guided Learn (Step-by-Step)",
+    learnStep1: "👀 1/3 Meaning & Audio",
+    learnStep2: "✍️ 2/3 Write the word",
+    learnStep3: "🎤 3/3 Say it aloud",
+    learnToWrite: "✍️ Practice Writing ➔",
+    learnToSpeak: "🎤 Practice Speaking ➔",
+    learnFinishedAskQuiz: "🎓 You learned all words! Start Quiz practice now?",
+
     logout: "Logout"
   },
   FR: {
@@ -89,6 +97,14 @@
     recallAlreadyFound: "⚠️ Tu as déjà écrit ce mot !",
     recallNotInTopic: "❌ Ce mot n'est pas dans ce thème !",
     recallSuccess: "🏆 Bravo ! Tu as trouvé les {n} mots !",
+    modeLearn: "🎓 Apprentissage guidé (Étape par étape)",
+    learnStep1: "👀 1/3 Sens & Audio",
+    learnStep2: "✍️ 2/3 Écris le mot",
+    learnStep3: "🎤 3/3 Prononce le mot",
+    learnToWrite: "✍️ Passer à l'écriture ➔",
+    learnToSpeak: "🎤 Passer à l'oral ➔",
+    learnFinishedAskQuiz: "🎓 Tu as appris tous les mots ! Lancer le quiz maintenant ?",
+
     logout: "Déconnexion"
   },
   DE: {
@@ -135,6 +151,14 @@
     recallAlreadyFound: "⚠️ Dieses Wort hast du schon geschrieben!",
     recallNotInTopic: "❌ Nicht in diesem Thema gefunden!",
     recallSuccess: "🏆 Super! Du hast alle {n} Wörter gefunden!",
+    modeLearn: "🎓 Geführtes Lernen (Schritt für Schritt)",
+    learnStep1: "👀 1/3 Bedeutung & Audio",
+    learnStep2: "✍️ 2/3 Wort schreiben",
+    learnStep3: "🎤 3/3 Wort aussprechen",
+    learnToWrite: "✍️ Schreiben üben ➔",
+    learnToSpeak: "🎤 Sprechen üben ➔",
+    learnFinishedAskQuiz: "🎓 Du hast alle Wörter gelernt! Jetzt das Quiz starten?",
+
     logout: "Abmelden"
   }
 };
