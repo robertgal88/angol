@@ -63,31 +63,31 @@
       <p class="counter-text" id="count">0 / 0</p>
     </div>
 
-    <!-- SETTINGS -->
-    <div class="panel settings-panel">
-      <div class="settings-title" id="user-info-label">⚙️ Practice Settings</div>
-      <select id="lang-select" class="hidden" onchange="changeLanguage()"></select>
-      <select id="mode" onchange="switchMode()">
-        <option value="quiz">🎯 Multiple Choice (4 options)</option>
-        <option value="quiz-voice">🎯🎤 Quiz + Voice (Speak option)</option>
-        <option value="type">✍️ Typing Practice</option>
-        <option value="voice">🎤 Voice Practice (Recall)</option>
-        <option value="card">👀 Flashcards</option>
-        <option value="plural">🔢 Plural Practice (Többesszám)</option>
-        <option value="article">🅰️ Article Practice (a / an)</option>
-        <option value="recall">📝 Free Recall (List X words)</option>
-        <option value="manage" id="opt-manage">⚙️ Manage Words (Admin)</option>
+          <!-- SETTINGS -->
+  <div class="panel settings-panel">
+    <div class="settings-title" id="user-info-label">⚙️ Practice Settings</div>
+    <select id="lang-select" class="hidden" onchange="changeLanguage()"></select>
+    <select id="mode" onchange="switchMode()">
+      <option value="quiz">🎯 Multiple Choice (4 options)</option>
+      <option value="quiz-voice">🎯🎤 Quiz + Voice (Speak option)</option>
+      <option value="type">✍️ Typing Practice</option>
+      <option value="voice">🎤 Voice Practice (Recall)</option>
+      <option value="card">👀 Flashcards</option>
+      <option value="plural">🔢 Plural Practice (Többesszám)</option>
+      <option value="article">🅰️ Article Practice (a / an)</option>
+      <option value="recall">📝 Free Recall (List X words)</option>
+      <option value="manage" id="opt-manage">⚙️ Manage Words (Admin)</option>
+    </select>
+    <div id="study-filters" style="display:flex; flex-direction:column; gap:8px;">
+      <select id="topic" onchange="filterWords()"></select>
+      <select id="dir" onchange="render()">
+        <option value="random">🔀 Random Direction</option>
+        <option value="hu-en">🇭🇺 Hungarian ➔ 🌍 Foreign</option>
+        <option value="en-hu">🌍 Foreign ➔ 🇭🇺 Hungarian</option>
       </select>
-      <div id="study-filters" style="display:flex; flex-direction:column; gap:8px;">
-        <select id="topic" onchange="filterWords()"></select>
-        <select id="dir" onchange="render()">
-        <select id="voice-select" onchange="saveSelectedVoice()"></select>
-          <option value="random">🔀 Random Direction</option>
-          <option value="hu-en">🇭🇺 Hungarian ➔ 🌍 Foreign</option>
-          <option value="en-hu">🌍 Foreign ➔ 🇭🇺 Hungarian</option>
-        </select>
-      </div>
+      <select id="voice-select" onchange="saveSelectedVoice()"></select>
     </div>
+  </div>
 
     <!-- ADMIN VIEW -->
     <div id="manage-view" class="hidden">
