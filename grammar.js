@@ -1,6 +1,8 @@
 // Névelő / Nem választó opciók nyelvenként
 function getArticleOptions() {
-  const code = CURRENT_LANG.split(',')[0].trim().replace('Words_', '').split('_')[0].toUpperCase();
+  const code = typeof getSheetMeta === 'function'
+    ? getSheetMeta().targetLang
+    : CURRENT_LANG.split(',')[0].trim().replace('Words_', '').split('_')[0].toUpperCase();
   if (code === 'FR') return ['le', 'la', "l'", 'un', 'une'];
   if (code === 'DE') return ['der', 'die', 'das'];
   return ['a', 'an'];
