@@ -172,10 +172,12 @@ function applyUITexts() {
   modeSel.options[6].textContent = t.modeArticle;
   modeSel.options[7].textContent = t.modeManage;
 
+  const isEnMeaning = CURRENT_LANG.split(',')[0].trim().toUpperCase().endsWith('_EN');
   const dirSel = document.getElementById('dir');
-  dirSel.options[0].textContent = t.dirRandom;
-  dirSel.options[1].textContent = t.dirHuToFor;
-  dirSel.options[2].textContent = t.dirForToHu;
+  dirSel.options[0].textContent = isEnMeaning ? t.dirRandom.replace('HU', 'EN') : t.dirRandom;
+  dirSel.options[1].textContent = isEnMeaning ? t.dirHuToFor.replace('🇭🇺 Hongrois', '🇬🇧 Anglais').replace('🇭🇺 Hungarian', '🇬🇧 English') : t.dirHuToFor;
+  dirSel.options[2].textContent = isEnMeaning ? t.dirForToHu.replace('🇭🇺 Hongrois', '🇬🇧 Anglais').replace('🇭🇺 Hungarian', '🇬🇧 English') : t.dirForToHu;
+
 
   const recallOpt = modeSel.querySelector('option[value="recall"]');
   if (recallOpt) recallOpt.textContent = t.modeRecall;
