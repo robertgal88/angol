@@ -1,4 +1,4 @@
-const APP_VERSION = "v6.6";
+const APP_VERSION = "v7.0";
 const EXEC_ID = "AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ";
 const API_URL = "https://script.google.com/macros/s/AKfycbwOhAlQWJqKx6oUcU8jACls_7veu1BMiATvpD3em72WnlB2po5EjPAG9XowWUFGaxQ/exec";
 
@@ -8,6 +8,7 @@ let RECALL_TARGET = 5;
 let RECALL_FOUND = [];
 let AVAILABLE_VOICES = [];
 let SELECTED_VOICE_URI = localStorage.getItem('lang_trainer_voice') || "";
+let LEARN_STEP = 1;
 
 window.onload = () => {
   const verEl = document.getElementById('app-version');
@@ -200,6 +201,7 @@ function filterWords() {
   if (mode === 'plural') POOL = POOL.filter(w => w.plural && w.plural.length > 0);
   if (mode === 'article') POOL = POOL.filter(w => w.article && w.article.length > 0);
   LIST = [...POOL].sort(() => Math.random() - 0.5);
+  LEARN_STEP = 1;
   FAILED = []; IS_RETRY = false; IDX = 0; render();
 }
 
@@ -307,6 +309,61 @@ function render() {
     return;
   }
 
+    if (mode === 'learn') {
+    const w = LIST[IDX];
+    const matches = getMatches(w, true);
+    let ans = [];
+    matches.forEach(r => ans.push(...r.hu.split(/[,/]/).map(s => s.trim()).filter(Boolean)));
+    const huText = [...new Set(ans)].join(" / ");
+
+    CUR_FOR = w.foreign;
+    formatExamples(matches);
+    document.getElementById('count').textContent = `${IDX + 1} / ${LIST.length}`;
+
+    if (LEARN_STEP === 1) {
+      FOR_FIRST = true;
+      IS_SOLVED = true;
+      updateExampleDisplay();
+      document.getElementById('badge').textContent = `${t.learnStep1} • ${w.topic}`;
+      f.textContent = w.foreign;
+      b.textContent = huText;
+      b.classList.remove('hidden');
+      audioBar.classList.remove('hidden');
+      if (CUR_EX_FULL) exBox.classList.remove('hidden');
+      const nextBtn = document.getElementById('btn-next');
+      nextBtn.textContent = t.learnToWrite;
+      nextBtn.classList.remove('hidden');
+      setTimeout(() => sayWord(1.0), 200);
+      return;
+    }
+
+    if (LEARN_STEP === 2) {
+      FOR_FIRST = false;
+      IS_SOLVED = false;
+      VALID = w.foreign.split(/[,/]/).map(s => s.trim()).filter(Boolean);
+      document.getElementById('badge').textContent = `${t.learnStep2} • ${w.topic}`;
+      f.textContent = huText;
+      b.textContent = VALID.join(" / ");
+      audioBar.classList.remove('hidden');
+      typeBox.classList.remove('hidden');
+      setTimeout(() => inp.focus(), 100);
+      return;
+    }
+
+    if (LEARN_STEP === 3) {
+      FOR_FIRST = true;
+      IS_SOLVED = true;
+      VALID = w.foreign.split(/[,/]/).map(s => s.trim()).filter(Boolean);
+      document.getElementById('badge').textContent = `${t.learnStep3} • ${w.topic}`;
+      f.textContent = w.foreign;
+      b.textContent = huText;
+      b.classList.remove('hidden');
+      audioBar.classList.remove('hidden');
+      voiceBox.classList.remove('hidden');
+      return;
+    }
+  }
+  
   const w = LIST[IDX], d = document.getElementById('dir').value;
   FOR_FIRST = d === 'en-hu' || (d === 'random' && Math.random() < 0.5);
   f.textContent = FOR_FIRST ? w.foreign : w.hu;
@@ -447,6 +504,9 @@ function finishCard() {
   document.getElementById('voice-box').classList.add('hidden');
   document.getElementById('btn-next').classList.remove('hidden'); document.getElementById('audio-bar').classList.remove('hidden');
   if (CUR_EX_FULL) document.getElementById('ex-box').classList.remove('hidden');
+  const mode = document.getElementById('mode').value;
+  const t = getUI();
+  document.getElementById('btn-next').textContent = (mode === 'learn' && LEARN_STEP === 2) ? t.learnToSpeak : t.next;
 }
 
 function reveal() {
@@ -471,8 +531,30 @@ function reveal() {
 }
 
 function next() {
-  if (document.getElementById('mode').value === 'recall') {
+  const mode = document.getElementById('mode').value;
+  if (mode === 'recall') {
     render();
+    return;
+  }
+
+  if (mode === 'learn') {
+    if (LEARN_STEP < 3) {
+      LEARN_STEP++;
+      render();
+      return;
+    }
+    LEARN_STEP = 1;
+    IDX++;
+    if (IDX >= LIST.length) {
+      if (confirm(getUI().learnFinishedAskQuiz)) {
+        document.getElementById('mode').value = 'quiz';
+        switchMode();
+      } else {
+        filterWords();
+      }
+    } else {
+      render();
+    }
     return;
   }
 
